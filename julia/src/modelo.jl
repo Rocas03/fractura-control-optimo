@@ -1,7 +1,7 @@
 # Parámetros adimensionales del caso base: exponente n de la ley de propagación, c, filtración η, estado inicial,
 # horizonte T, largo objetivo ℓd, pesos del costo J y cota qmax del caudal U.
 Base.@kwdef struct Par
-    n::Float64 = 2.0
+    n::Float64 = 40.0
     c::Float64 = 1.0
     η::Float64 = 0.2
     ℓ0::Float64 = 1.0

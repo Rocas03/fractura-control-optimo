@@ -77,7 +77,7 @@ function ipopt_directo(p, B, θ0; kw...)
        status = st.status, iter = st.iter)
 end
 
-optimizar(p, N; q0 = zeros(N), kw...) = ipopt_directo(p, I(N), q0; kw...)
+optimizar(p, N; q0 = fill(p.qmax / 2, N), kw...) = ipopt_directo(p, I(N), q0; kw...)
 
 # Chequeos de optimalidad de un control discreto: norma del gradiente, H casi constante en el tiempo y la brecha
 # entre q y U* = proy(ζP / (wq D)) en el punto medio de cada tramo.

@@ -91,8 +91,8 @@ function semilla_lectura()
     res["jacobiano_paso_complejo_error_max"] = maximum(errores)
     @assert maximum(errores) < 1e-11
 
-    # Coordenadas (ℓ, P) contra (ℓ, S, fuga) y balance de masa; n = 2, c = 1, η = 0,2 (Par por defecto).
-    p = Par()
+    # Coordenadas (ℓ, P) contra (ℓ, S, fuga) y balance de masa; n = 2, c = 1, η = 0,2 (fijado: es la semilla).
+    p = con(Par(); n = 2.0)
     T, x0 = 2.0, SVector(1.0, 0.3)
     control(t) = 0.5 + 0.1 * sin(t)
     Bu(x, q) = SVector(0.0, 1 / D(x, q))

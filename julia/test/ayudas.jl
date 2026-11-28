@@ -1,7 +1,7 @@
 using Test, LinearAlgebra, QuadGK, Random
 
 # Datos y funciones auxiliares de las pruebas.
-@isdefined(SEMILLA) || (const SEMILLA = [0.8161, 0.4346])
+@isdefined(SEMILLA) || (const SEMILLA = [0.5324, 0.1046])
 const PAR = Par()
 # Costos del método directo en el caso base, por N, como referencia de regresión.
 const J_DIRECTO = Dict(25 => 0.37189675845351483, 50 => 0.3718706880094072,
@@ -23,7 +23,7 @@ function cascada(par, Ns)
     q = nothing
     res = nothing
     for N in Ns
-        res = optimizar(par, N; q0 = q === nothing ? zeros(N) : repeat(q, inner = 2))
+        res = optimizar(par, N; q0 = q === nothing ? fill(par.qmax / 2, N) : repeat(q, inner = 2))
         q = res.x
     end
     res, q

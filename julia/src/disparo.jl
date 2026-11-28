@@ -1,6 +1,15 @@
 # Pontryagin por disparo: se adivina ζ(0), se integra el sistema extremal con U = U*(x, ζ) y se ajusta ζ(0)
-# con Newton hasta cumplir las condiciones en T.
+# con Newton hasta cumplir las condiciones en T. Si el disparo simple no llega a la tolerancia, que con n grande
+# pasa porque la sensibilidad a ζ(0) crece como exp(∫ nF/P), se sigue con disparo múltiple desde donde se estancó.
 const TOL_RESIDUO = 1e-10
+const TRAMOS_MULTIPLE = 20
+
+# Lado derecho del sistema extremal en (x, ζ), sin el costo corriente.
+function campo_extremal(y, p)
+    x, ζ = x2(y), ζ2(y)
+    u = ustar(x, ζ, p)
+    vcat(f(x, u, p), -∂f(x, u, p)' * ζ + ∂L(x, p))
+end
 
 # Estado, adjunto y costo corriente acumulado desde x(0) y ζ(0) = z0.
 function extremal(z0, p)
@@ -11,11 +20,54 @@ function extremal(z0, p)
     end
 end
 
-# Condiciones en T. Penalizado: ζℓ(T) = -wT(ℓ(T) - ℓd). Terminal (ℓ(T) = ℓd fijo): ζℓ(T) libre.
-# En ambos, ζP(T) = 0 por transversalidad.
-function residuo(z0, p, variante)
-    yT = extremal(z0, p).u[end]
+# Condiciones en T sobre el vector (ℓ, P, ζℓ, ζP) final. Penalizado: ζℓ(T) = -wT(ℓ(T) - ℓd). Terminal
+# (ℓ(T) = ℓd fijo): ζℓ(T) libre. En ambos, ζP(T) = 0 por transversalidad.
+condicion_T(yT, p, variante) =
     variante == :penalizado ? SVector(yT[3] + p.wT * (yT[1] - p.ℓd), yT[4]) : SVector(yT[1] - p.ℓd, yT[4])
+
+residuo(z0, p, variante) = condicion_T(extremal(z0, p).u[end], p, variante)
+
+# Disparo múltiple con M tramos iguales: las incógnitas son ζ(0) y (x, ζ) en los M - 1 nodos interiores; el
+# residuo junta los saltos en los nodos y las condiciones en T. Los nodos se siembran con el extremal desde z0.
+function multiple(z0, p, variante; M = TRAMOS_MULTIPLE, tol = 1e-12, maxit = 40)
+    tk = range(0.0, p.T, length = M + 1)
+    g = (y, _) -> campo_extremal(y, p)
+    s = integrar(g, SVector(p.ℓ0, p.P0, z0[1], z0[2]), (0.0, p.T))
+    z = vcat(collect(z0), reduce(vcat, [collect(s(t)) for t in tk[2:end-1]]))
+    function res(z)
+        y = SVector(p.ℓ0, p.P0, z[1], z[2])
+        out = Float64[]
+        for k in 1:M
+            yT = integrar(g, y, (tk[k], tk[k+1])).u[end]
+            if k < M
+                yn = SVector{4}(z[3+4(k-1):2+4k])
+                append!(out, yT - yn)
+                y = yn
+            else
+                append!(out, condicion_T(yT, p, variante))
+            end
+        end
+        out
+    end
+    r = res(z)
+    for _ in 1:maxit
+        maximum(abs, r) < tol && break
+        Jm = reduce(hcat, [(e = zeros(length(z)); δ = 1e-7 * max(1.0, abs(z[j])); e[j] = δ;
+                            (res(z + e) - res(z - e)) / 2δ) for j in eachindex(z)])
+        Δ = Jm \ r
+        t = 1.0
+        while t > 1e-6
+            zn = z - t * Δ
+            rn = try res(zn) catch; fill(Inf, length(r)) end
+            if maximum(abs, rn) < maximum(abs, r)
+                z, r = zn, rn
+                break
+            end
+            t /= 2
+        end
+        t <= 1e-6 && break
+    end
+    (; u = z[1:2], residuo = maximum(abs, r))
 end
 
 # Instantes en que el caudal libre ζP / (wq D) cruza 0 o qmax, es decir, donde la proyección empieza o deja de
@@ -32,15 +84,26 @@ function conmutaciones(s, p; npts = 4001)
 end
 
 # Resuelve el disparo y reporta J, el residuo y cuánto oscila H, que en un extremal autónomo debe ser constante.
+# "norma_residuo" es el del método que cerró: el simple, o el múltiple si hizo falta ("metodo" lo dice);
+# "residuo_simple" es siempre el del disparo simple desde el ζ(0) final.
 function resolver(p, semilla, variante = :penalizado)
     variante in (:penalizado, :terminal) || throw(ArgumentError(string(variante)))
     r = newton2(z -> residuo(z, p, variante), semilla)
-    s = extremal(r.u, p)
+    z0, metodo, mensaje = r.u, "simple", r.retcode
+    res_simple = maximum(abs, residuo(z0, p, variante))
+    norma = res_simple
+    if res_simple >= TOL_RESIDUO
+        m = multiple(z0, p, variante)
+        z0, metodo, norma = m.u, "multiple", m.residuo
+        mensaje = norma < TOL_RESIDUO ? "Success" : "Stalled"
+        res_simple = maximum(abs, residuo(z0, p, variante))
+    end
+    s = extremal(z0, p)
     yT = s.u[end]
     J = yT[5] + (variante == :penalizado ? Φ(yT, p) : 0.0)
     Hs = [(y = s(τ); H(x2(y), ζ2(y), ustar(x2(y), ζ2(y), p), p)) for τ in range(0.0, p.T, length = 401)]
-    res = residuo(r.u, p, variante)
-    Dict("exito" => maximum(abs, res) < TOL_RESIDUO, "mensaje" => r.retcode, "z0" => r.u, "J" => J,
-         "ell_T" => yT[1], "P_T" => yT[2], "zeta_ell_T" => yT[3], "norma_residuo" => maximum(abs, res),
-         "H_oscilacion" => maximum(Hs) - minimum(Hs), "conmutaciones" => conmutaciones(s, p), "sol" => s)
+    Dict("exito" => norma < TOL_RESIDUO, "mensaje" => mensaje, "metodo" => metodo, "z0" => z0, "J" => J,
+         "ell_T" => yT[1], "P_T" => yT[2], "zeta_ell_T" => yT[3], "norma_residuo" => norma,
+         "residuo_simple" => res_simple, "H_oscilacion" => maximum(Hs) - minimum(Hs),
+         "conmutaciones" => conmutaciones(s, p), "sol" => s)
 end

@@ -34,7 +34,7 @@ function acuerdo(p = Par())
 
     dir, q = Dict{Int, Any}(), nothing
     for N in NS_ACUERDO
-        r = optimizar(p, N; q0 = q === nothing ? zeros(N) : repeat(q, inner = 2))
+        r = optimizar(p, N; q0 = q === nothing ? fill(p.qmax / 2, N) : repeat(q, inner = 2))
         q = r.x
         dir[N] = r
     end

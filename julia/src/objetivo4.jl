@@ -1,6 +1,6 @@
 # Objetivo 4: HJB en tres mallas (nl, nP, nt, número de controles), cada una el doble de fina que la anterior.
 # BORDE_AMPLIO agranda el dominio de la malla media con el mismo paso, para ver que el borde no mueve V(0, x0).
-const NIVELES = ((41, 41, 10, 21), (81, 81, 20, 41), (161, 161, 40, 81))
+const NIVELES = ((81, 81, 20, 41), (161, 161, 40, 81), (321, 321, 80, 161))
 const BORDE_AMPLIO = (nl = 105, nP = 101, lmax = 1.0 + 104 * 1.55 / 80, Pmax = 1.5)
 
 function correr_nivel(p, nl, nP, nt, nu; kw...)

@@ -1,6 +1,6 @@
 # Objetivo 3: el extremal de Pontryagin (disparo) contra el método directo y contra controles simples.
 # SEMILLA es el ζ(0) con que parte el disparo.
-const SEMILLA = [0.8161, 0.4346]
+const SEMILLA = [0.5324, 0.1046]
 const NS = (25, 50, 100, 200)
 const WTS = (10.0, 1e2, 1e3, 1e4)
 const PREFS = (0.0, 0.25, 0.5)
@@ -9,7 +9,7 @@ const PREFS = (0.0, 0.25, 0.5)
 function cascada_directo(p)
     out, q = Dict{Int, Any}(), nothing
     for N in NS
-        r = optimizar(p, N; q0 = q === nothing ? zeros(N) : repeat(q, inner = 2))
+        r = optimizar(p, N; q0 = q === nothing ? fill(p.qmax / 2, N) : repeat(q, inner = 2))
         q = r.x
         out[N] = r
     end

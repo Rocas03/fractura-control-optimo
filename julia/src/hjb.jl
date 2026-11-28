@@ -4,8 +4,9 @@
 # Celda y coordenada local de X en el eje e. Fuera del eje se extrapola o se recorta al borde.
 function ubicar(e, X, modo)
     modo in (:extrapolar, :recortar) || throw(ArgumentError(string(modo)))
+    X = isnan(X) ? e[end] + 1e6 * (e[2] - e[1]) : X
     X = modo == :recortar ? clamp(X, e[1], e[end]) : X
-    s = (X - e[1]) / (e[2] - e[1])
+    s = clamp((X - e[1]) / (e[2] - e[1]), -1e6, 1e6)
     i = clamp(floor(Int, s), 0, length(e) - 2)
     i + 1, s - i
 end
