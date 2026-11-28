@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="ee606bd7619e">
+<meta name="build" content="345e9ca24c6e">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -1223,6 +1223,9 @@ sup{font-size:.75em;line-height:0}
     return mejor;
   }
 
+  // tiempo mínimo del directo en cada pulso, en ms
+  const PISO_PULSO = 25;
+
   // pulso a tope en el primer cuarto del horizonte o entre el 60 % y el 95 %, como arranque_rama de Julia
   function pulso(p, tipo) {
     const M = 40, U = new Float64Array(M);
@@ -1242,8 +1245,8 @@ sup{font-size:.75em;line-height:0}
     if ((opts.metodo || 'auto') !== 'auto' || !(p.qmax > 0) || !mejor.ok) return mejor;
     const N = opts.N >= 2 ? opts.N : 401, Nd = opts.Ndirecto || 200, presupuesto = opts.presupuestoMs || 100;
     for (const tipo of ['temprana', 'tardia']) {
-      const resto = Math.min(presupuesto / 2, 150 - (Date.now() - t0));
-      if (resto < 10) break;
+      // los pulsos no se saltan aunque se haya ido el tope de 150 ms: en un equipo lento quedaría la rama equivocada
+      const resto = Math.max(PISO_PULSO, Math.min(presupuesto / 2, 150 - (Date.now() - t0)));
       const d = directo(p, Nd, N, pulso(p, tipo), resto);
       if (!d.ok) continue;
       const s = disparo(p, N, [d.z0]);
