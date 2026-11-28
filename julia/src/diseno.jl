@@ -92,8 +92,9 @@ function grad_proyectado(q, g, p)
     [(q[k] ≤ 1e-9 && g[k] > 0) || (q[k] ≥ p.qmax - 1e-9 && g[k] < 0) ? 0.0 : g[k] for k in eachindex(q)]
 end
 
-# Un punto de la frontera: el minimizador de Ψ_γ y lo que se reporta de él.
-function optimizar_diseno(p, γ; q0 = fill(0.5, NS_DISENO), ts = TS_DISENO, σ = SIGMA_FISHER, kw...)
+# Un punto de la frontera: el minimizador de Ψ_γ y lo que se reporta de él. Se arranca en qmax/2 y no en un caudal
+# chico: con n = 40, desde U = 0,5 el gradiente empuja a U ≡ 0, donde la grieta no crece y M(q) es singular.
+function optimizar_diseno(p, γ; q0 = fill(p.qmax / 2, NS_DISENO), ts = TS_DISENO, σ = SIGMA_FISHER, kw...)
     st = ipopt(Diseno(p, γ, q0; ts, σ); IPOPT_DISENO..., kw...)
     q = clamp.(st.solution, 0.0, p.qmax)
     # El piso de ∂fθ puede activarse en pasos rechazados durante la optimización, pero no en el punto
@@ -110,7 +111,7 @@ end
 
 # La frontera por continuación: cada γ parte del óptimo del γ anterior, para que Ipopt no salte a otro
 # mínimo y rompa la monotonía por una razón numérica.
-function frontera(γs; p = Par(), ts = TS_DISENO, σ = SIGMA_FISHER, q0 = fill(0.5, NS_DISENO))
+function frontera(γs; p = Par(), ts = TS_DISENO, σ = SIGMA_FISHER, q0 = fill(p.qmax / 2, NS_DISENO))
     out = []
     q = collect(float.(q0))
     for γ in γs
@@ -130,7 +131,7 @@ const GAMMA_CODO = 3e-2
 # La frontera completa como resultado: un punto por γ, sus criterios y la lectura (qué tan ciego es el
 # óptimo de control), separada de los criterios porque puede salir en cualquiera de los dos sentidos.
 function diseno_fisher(p = Par(); γs = GAMMAS_FRONTERA, ts = TS_DISENO, σ = SIGMA_FISHER)
-    ref = optimizar(p, NS_DISENO; q0 = fill(0.5, NS_DISENO))
+    ref = optimizar(p, NS_DISENO; q0 = fill(p.qmax / 2, NS_DISENO))
     fr = frontera(γs; p, ts, σ)
     θ = [Float64(getfield(p, k)) for k in PARS_SENS]
     pts = [Dict("gamma" => r.γ, "J" => r.J, "logdetM" => r.logdetM, "lambda_min" => r.lambda_min,

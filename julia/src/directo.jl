@@ -79,7 +79,8 @@ end
 
 optimizar(p, N; q0 = fill(p.qmax / 2, N), kw...) = ipopt_directo(p, I(N), q0; kw...)
 
-# Chequeos de optimalidad de un control discreto: norma del gradiente, H casi constante en el tiempo y la brecha
+# Chequeos de optimalidad de un control discreto: norma del gradiente (entera y proyectada sobre las cotas, que es
+# la que se anula cuando una cota está activa), H casi constante en el tiempo y la brecha
 # entre q y U* = proy(ζP / (wq D)) en el punto medio de cada tramo.
 function diagnosticos(q, p)
     t = malla(p, length(q))
@@ -92,7 +93,8 @@ function diagnosticos(q, p)
     brecha = [q[k] - ustar(x[k], ζ[k], p) for k in eachindex(q)]
     Pmin = minimum(minimum(tramos[k](s)[2] for s in range(t[k], t[k+1], length = 9)) for k in eachindex(q))
     xT = tramos[end].u[end]
-    Dict("J" => J, "norma_grad_inf" => maximum(abs, g), "H_oscilacion" => maximum(Hs) - minimum(Hs),
+    Dict("J" => J, "norma_grad_inf" => maximum(abs, g),
+         "norma_grad_proy_inf" => maximum(abs, grad_proyectado(q, g, p)), "H_oscilacion" => maximum(Hs) - minimum(Hs),
          "H_medio" => sum(Hs) / length(Hs), "pmp_brecha_max" => maximum(abs, brecha), "q_min" => minimum(q),
          "q_max" => maximum(q), "q_ultimo" => q[end], "n_cota_inf" => count(≤(1e-12), q),
          "n_cota_sup" => count(≥(p.qmax - 1e-12), q), "P_min" => Pmin, "ell_T" => xT[1], "P_T" => xT[2])

@@ -13,9 +13,22 @@ function constante_factible(p)
     U, ℓTconst(U, p)
 end
 
-# Mejor constante: donde se anula dJ/dU.
+# Mejor constante: donde se anula dJ/dU. Con n grande J(U) no es convexa (con U chico la grieta no crece y J tiene
+# un mínimo local en U = 0), así que primero se barre una grilla y la raíz se busca en el tramo vecino al mejor
+# punto donde dJ/dU pasa de negativa a positiva. Si no hay tal tramo, el mejor punto de la grilla es una cota.
+const N_GRILLA_CONSTANTE = 201
+
 function mejor_constante(p)
-    U = raiz(U -> gradiente([U], p)[1], 0.0, p.qmax)
+    Us = range(0.0, p.qmax, length = N_GRILLA_CONSTANTE)
+    k = argmin([Jconst(U, p) for U in Us])
+    dJ(U) = gradiente([U], p)[1]
+    U = Us[k]
+    for (a, b) in ((Us[max(k - 1, 1)], Us[k]), (Us[k], Us[min(k + 1, end)]))
+        if a < b && dJ(a) < 0 < dJ(b)
+            U = raiz(dJ, a, b)
+            break
+        end
+    end
     info([U], Jconst(U, p); U, toca_cota = min(U, p.qmax - U) < 1e-8)
 end
 

@@ -127,7 +127,12 @@ end
     # El umbral U* da ℓ(T) = ℓd y es único porque ℓ(T; ·) crece.
     @test abs(d.ellT_Ustar - PAR.ℓd) < 1e-10
     @test 0 < d.Ustar < PAR.qmax
-    @test all(diff([simular(PAR, U, PAR.T, 3).ℓ[end] for U in range(0.0, PAR.qmax, length = 81)]) .> 0)
+    # Con n = 40 y U chico la grieta no alcanza a crecer en [0, T]: ℓ(T; U) es no decreciente en toda la malla y
+    # estrictamente creciente donde la grieta sí se propagó (medido: 17 de 81 caudales quedan en ℓ(T) = ℓ0).
+    ℓTs = [simular(PAR, U, PAR.T, 3).ℓ[end] for U in range(0.0, PAR.qmax, length = 81)]
+    @test all(diff(ℓTs) .>= 0)
+    @test all(diff(ℓTs)[k] > 0 for k in 1:80 if ℓTs[k] > PAR.ℓ0 + 1e-9)
+    @test count(ℓTs .> PAR.ℓ0 + 1e-9) >= 40
     @test all(c.ellT < PAR.ℓd for c in d.forzadas if c.U < d.Ustar)
     @test all(c.ellT > PAR.ℓd for c in d.forzadas if c.U > d.Ustar)
     @test any(c.U < d.Ustar for c in d.forzadas) && any(c.U > d.Ustar for c in d.forzadas)
@@ -176,7 +181,11 @@ end
     res = optimizar(PAR, 20)
     d = diagnosticos(res.x, PAR)
     @test res.exito
-    @test d["norma_grad_inf"] < 1e-8
+    # Con la cota activa el gradiente no se anula en los tramos pegados a qmax: lo que se anula es el proyectado
+    # (medido 2,9e-9, contra 4,8e-3 del gradiente entero, que es el control).
+    @test d["n_cota_sup"] >= 1
+    @test d["norma_grad_proy_inf"] < 1e-8
+    @test d["norma_grad_inf"] > 1e-4
     @test d["J"] < avance(zeros(20), PAR)[1]
     @test d["J"] < avance(fill(0.5, 20), PAR)[1]
 end
@@ -214,25 +223,28 @@ end
     end
 end
 
-@testset "test_cotas_pref.py::test_optimize_respeta_cotas_y_las_activa_con_qmax_08" begin
-    par = con(PAR; qmax = 0.8)
-    res = optimizar(par, 25)
-    @test all(res.x .>= 0.0) && all(res.x .<= 0.8)
-    d = diagnosticos(res.x, par)
+@testset "test_cotas_pref.py::test_optimize_respeta_cotas_y_las_activa_en_caso_base" begin
+    # Con n = 40 la cota qmax ya se activa en el caso base. La brecha con U* baja con N (medido: 2,9e-2, 8,7e-3 y
+    # 2,4e-3 con N = 25, 50 y 100), así que se mide en la cascada y no con N = 25.
+    res, q = cascada(PAR, (25, 50, 100))
+    @test all(q .>= 0.0) && all(q .<= PAR.qmax)
+    d = diagnosticos(q, PAR)
     @test d["n_cota_sup"] >= 1
     @test d["pmp_brecha_max"] < 5e-3
 end
 
 @testset "test_cotas_pref.py::test_diagnostics_cuenta_cotas_en_caso_base" begin
+    # Con n = 40 la cota superior se activa en el caso base, en un solo arco; la inferior no (medido: tramos 17 a 21).
     res = optimizar(PAR, 25)
     d = diagnosticos(res.x, PAR)
-    @test d["n_cota_sup"] == 0
+    en = findall(res.x .>= PAR.qmax - 1e-12)
+    @test d["n_cota_sup"] >= 1 && length(en) == d["n_cota_sup"] && all(diff(en) .== 1)
     @test d["n_cota_inf"] == 0
 end
 
 @testset "test_cotas_pref.py::test_regresion_J200_con_qmax_2" begin
     res, _ = cascada(PAR, (25, 50, 100, 200))
-    @test abs(res.fun - 0.37186254275) <= 1e-9
+    @test abs(res.fun - 0.85560791490651) <= 1e-9
 end
 
 # Disparo: U* es la proyección; el extremal queda bajo el directo; con qmax = 0,8 conmuta donde el directo sale de
@@ -248,8 +260,10 @@ end
 @testset "test_disparo.py::test_disparo_penalizado_caso_base" begin
     r = resolver(PAR, SEMILLA, :penalizado)
     @test r["exito"]
+    # Con n = 40 el disparo simple se estanca (residuo ~5e-6) y cierra el múltiple.
+    @test r["metodo"] == "multiple" && r["residuo_simple"] > 1e-8
     @test r["norma_residuo"] < 1e-10
-    @test abs(r["J"] - 0.37186200) <= 1e-8
+    @test abs(r["J"] - 0.85558557528659) <= 1e-8
     for (N, J) in J_DIRECTO
         @test r["J"] < J
     end
@@ -257,18 +271,19 @@ end
     @test r["H_oscilacion"] <= 1e-8
 end
 
-@testset "test_disparo.py::test_qmax_08_directo_contra_disparo" begin
-    par = con(PAR; qmax = 0.8)
-    r = resolver(par, SEMILLA, :penalizado)
+@testset "test_disparo.py::test_arco_en_la_cota_directo_contra_disparo" begin
+    # El arco en qmax del caso base: el extremal entra y sale de la cota donde el directo N = 200 empieza y deja de
+    # estar pegado a ella. La brecha de J con N = 200 es 2,2e-5 (orden 2: 8,9e-5 con N = 100).
+    r = resolver(PAR, SEMILLA, :penalizado)
     @test r["exito"] && r["norma_residuo"] < 1e-10
-    res, q = cascada(par, (25, 50, 100, 200))
-    @test abs(res.fun - r["J"]) <= 1e-5
-    h = par.T / 200
-    en_cota = findall(q .>= par.qmax - 1e-12)
+    res, q = cascada(PAR, (25, 50, 100, 200))
+    @test 0 < res.fun - r["J"] <= 3e-5
+    h = PAR.T / 200
+    en_cota = findall(q .>= PAR.qmax - 1e-12)
     @test length(en_cota) > 0 && all(diff(en_cota) .== 1)
-    t_directo = en_cota[end] * h
-    @test !isempty(r["conmutaciones"])
-    @test abs(r["conmutaciones"][1] - t_directo) <= h
+    @test length(r["conmutaciones"]) == 2
+    @test abs(r["conmutaciones"][1] - (en_cota[1] - 1) * h) <= h
+    @test abs(r["conmutaciones"][2] - en_cota[end] * h) <= h
 end
 
 @testset "test_disparo.py::test_variante_terminal_y_continuacion" begin
@@ -458,10 +473,12 @@ end
     par = Par()
     rd = resolver(par, [0.8161, 0.4346], :penalizado)
     Y = reduce(hcat, [rd["sol"](τ) for τ in range(0.0, par.T, length = 2001)])
-    sol = hjb_fractura(par, 81, 81, 20, 41)
+    # Con n = 40 el nivel 81 no alcanza (brecha 0,11): se usa 321 (brecha 1,5e-4, 7 s). El pico de P del extremal es
+    # 0,98, así que Pmax = 1,2 deja un margen de 1,22; subir Pmax a 1,5 no mueve lc.J (medido con 161: idénticos).
+    sol = hjb_fractura(par, 321, 321, 80, 161)
     (l0, l1), (p0, p1) = [(e[1], e[end]) for e in sol.ejes]
     @test l0 <= par.ℓ0 && l1 >= 1.2 * maximum(Y[1, :])
-    @test p0 <= minimum(Y[2, :]) && p1 >= 1.5 * maximum(Y[2, :])
+    @test p0 <= minimum(Y[2, :]) && p1 >= 1.2 * maximum(Y[2, :])
     i = argmin(abs.(sol.ejes[1] .- par.ℓ0))
     j = argmin(abs.(sol.ejes[2] .- par.P0))
     V0 = sol.V[1][i, j]
@@ -598,7 +615,9 @@ _pesos_problema(p) = (Q = SMatrix{2,2}(0.0, 0.0, 0.0, p.wp), Qf = SMatrix{2,2}(p
         @test minimum(eigvals(Symmetric(Matrix(Pt)))) > 0
     end
     # Residuo de -Ṗ = PA + AᵀP - PBR⁻¹BᵀP + Q por diferencias finitas centradas.
-    h = 1e-5
+    # Con n = 40 la diferencia centrada con h = 1e-5 ya tiene error de truncamiento ~5e-7 cerca de T (se mide O(h²):
+    # 4e-5 con h = 1e-4); con h = 1e-6 el peor residuo relativo es 3,6e-9.
+    h = 1e-6
     for t in range(h, PAR.T - h, length = 20)
         A, B = matrices_lineales(nom, t)
         Pt = P(t)
@@ -607,14 +626,19 @@ _pesos_problema(p) = (Q = SMatrix{2,2}(0.0, 0.0, 0.0, p.wp), Qf = SMatrix{2,2}(p
     end
 end
 
-@testset "1.4 perturbación nula: el lazo cerrado reproduce la nominal (control de signo de K)" begin
+@testset "1.4 perturbación nula: el lazo cerrado reproduce la nominal" begin
+    # Sin perturbación x = x̄ y la realimentación es nula con cualquier signo de K, así que lo único que queda es el
+    # error de integrar con Vern9 una nominal que salió de RK4: con n = 40 es 3,0e-9, el mismo del lazo abierto
+    # (medido; con K de signo cambiado también 3,0e-9). El signo de K lo controla el experimento de abajo.
     nom = nominal_optima(PAR, optimizar(PAR, 25).x)
     w = _pesos_problema(PAR)
     P = riccati(nom; w.Q, w.R, w.Qf)
     lc = lazo_cerrado(nom, P; w.R)
-    @test maximum(abs.(lc.xT - nom.x(PAR.T))) < 1e-9
+    la = lazo_cerrado(nom, P; w.R, lazo_abierto = true)
+    @test maximum(abs.(lc.xT - nom.x(PAR.T))) < 1e-8
     for t in range(0.0, PAR.T, length = 21)
-        @test maximum(abs.(lc.x(t) - nom.x(t))) < 1e-9
+        @test maximum(abs.(lc.x(t) - nom.x(t))) < 1e-8
+        @test maximum(abs.(lc.x(t) - la.x(t))) < 1e-9
     end
 end
 
@@ -632,6 +656,10 @@ end
     da, dc = abs(abierto.xT[1] - ℓT), abs(cerrado.xT[1] - ℓT)
     @test da > 1e-6
     @test dc < da / 3
+    # Control del signo de K: con la ganancia cambiada de signo el lazo cerrado se aparta más que el abierto
+    # (medido con n = 40: da/dc = 0,22 en P0 y 0,12 en η).
+    malo = lazo_cerrado(nom, t -> -P(t); x0 = x0p, p = pp, w.R)
+    @test abs(malo.xT[1] - ℓT) > da
 end
 
 # Acuerdo de los tres métodos. acuerdo() es caro (disparo, directo hasta N = 400 y tres mallas de HJB), así que se
@@ -643,8 +671,8 @@ _acu() = (_ACU_CACHE[] === nothing && (_ACU_CACHE[] = acuerdo()); _ACU_CACHE[])
     a = _acu()[1]
     @test a["criterios"]["disparo_converge"]
     @test a["criterios"]["tres_metodos_coinciden_en_J"]
-    # La tolerancia discrimina: la mejor constante está 6,7 % sobre el óptimo, muy fuera de 5e-4.
-    @test abs(0.3967375482981293 - a["J_disparo"]) / a["J_disparo"] > 5e-4
+    # La tolerancia discrimina: la mejor constante está 9,0 % sobre el óptimo, muy fuera de 5e-4.
+    @test abs(0.9325445638879 - a["J_disparo"]) / a["J_disparo"] > 5e-4
 end
 
 @testset "2.1 acuerdo: el directo converge con orden 2" begin
@@ -659,8 +687,8 @@ end
     @test a["criterios"]["sup_dU_directo_baja"]
     @test a["criterios"]["sup_dU_hjb_baja"]
     @test maximum(f["sup_dU"] for f in a["directo"]) < 0.05
-    # Control: contra la mejor constante (U = 0,791) la misma métrica da un número grande.
-    @test maximum(abs.(d.pmp.U .- 0.7913865447989883)) > 0.25
+    # Control: contra la mejor constante (U = 1,305) la misma métrica da un número grande.
+    @test maximum(abs.(d.pmp.U .- 1.304620067767933)) > 0.25
 end
 
 # Sensibilidades de la presión, simetrías de calibre e identificabilidad.
@@ -834,8 +862,11 @@ end
 
 @testset "3.3 diseño: en γ = 0 el óptimo del diseño ES el óptimo del método directo" begin
     p = Par()
-    ref = optimizar(p, NS_DISENO; q0 = fill(0.5, NS_DISENO))
-    r = optimizar_diseno(p, 0.0; q0 = fill(0.5, NS_DISENO))
+    # Desde U ≡ 0,5 el directo con n = 40 cae en U ≡ 0 (J = 2,52), un mínimo local donde la grieta no crece; desde
+    # qmax/2 los dos llegan al mismo óptimo (medido: |Δq| = 6e-8).
+    ref = optimizar(p, NS_DISENO; q0 = fill(p.qmax / 2, NS_DISENO))
+    r = optimizar_diseno(p, 0.0; q0 = fill(p.qmax / 2, NS_DISENO))
+    @test ref.fun < 0.9
     @test r.exito
     @test abs(r.J - ref.fun) < 1e-6 * max(1.0, abs(ref.fun))
     @test maximum(abs, r.q .- ref.x) < 1e-4

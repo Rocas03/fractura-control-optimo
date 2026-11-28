@@ -4,8 +4,8 @@ using Test, LinearAlgebra, QuadGK, Random
 @isdefined(SEMILLA) || (const SEMILLA = [0.5324, 0.1046])
 const PAR = Par()
 # Costos del método directo en el caso base, por N, como referencia de regresión.
-const J_DIRECTO = Dict(25 => 0.37189675845351483, 50 => 0.3718706880094072,
-                       100 => 0.3718641717379027, 200 => 0.37186254275375014)
+const J_DIRECTO = Dict(25 => 0.85695292679255264, 50 => 0.855938797469037,
+                       100 => 0.85567473426577345, 200 => 0.85560791490650878)
 # Dos vectores pseudoaleatorios fijos de 16 componentes, para controles y direcciones de prueba reproducibles.
 const Z4703_A = [1.1101498731268962, -0.7430743313643473, -0.1889457562947505, 1.762304604308583,
                  0.06515654806700127, -1.4963277159880115, 1.4814237006854474, 0.9790828129816159,
