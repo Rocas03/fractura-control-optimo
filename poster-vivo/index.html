@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="build" content="320054ab7044">
+<meta name="build" content="ee606bd7619e">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -204,6 +204,8 @@ sup{font-size:.75em;line-height:0}
 .fed .editor-cab{min-height:24px}
 .fed .editor-cab .katex{font-size:1.1em}
 .fed .nom{font-weight:400;color:var(--tinta2)}
+.ramas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ramas-s{font-size:13px;color:var(--tinta2);margin:0 0 8px}
 .tsec{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta2);margin:16px 0 6px;font-weight:700}
 .hoja-pie{height:12px}
 .teaser{display:block;width:100%;text-align:left;background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:10px 12px;margin:0 0 12px}
@@ -356,6 +358,9 @@ sup{font-size:.75em;line-height:0}
     <div class="minis" id="minis"></div>
     <div id="hoja-aviso" class="aviso" hidden></div>
     <dl class="stats" id="stats"></dl>
+    <div class="tsec">Dos extremales</div>
+    <p class="ramas-s">Con n = 5, η = 1, T = 4, ℓ<sub>d</sub> = 1,5 y w<sub>q</sub> = 0,05 compiten inyectar temprano y tarde; empatan cerca de P<sub>0</sub> = 0,45.</p>
+    <div class="ramas" id="ramas"><button class="btn" data-p0="0.3">P<sub>0</sub> = 0,3</button><button class="btn" data-p0="0.45">P<sub>0</sub> = 0,45</button><button class="btn" data-p0="0.7">P<sub>0</sub> = 0,7</button></div>
     <div class="hoja-pie"></div>
   </div>
   <button class="grabber" id="hoja-grabber" aria-label="Agrandar o achicar la formulación"><span class="pill"></span></button>
@@ -1146,7 +1151,7 @@ sup{font-size:.75em;line-height:0}
   // arranques interiores (fracción de qmax) para salir del estacionario U ≡ 0; ninguno sirve en todos los casos
   const ARRANQUES_H1 = [0.3, 0.6, 0.15, 0.45, 0.4, 0.8, 0.22, 0.9];
 
-  function optimo(p, opts) {
+  function optimoBase(p, opts) {
     const t0 = Date.now();
     opts = opts || {};
     const N = opts.N >= 2 ? opts.N : 401, Nd = opts.Ndirecto || 200, metodo = opts.metodo || 'auto';
@@ -1214,6 +1219,37 @@ sup{font-size:.75em;line-height:0}
         if (desdeC.J < mejor.J) mejor = Object.assign(desdeC, { aviso: antes + 'directo arrancado desde U ≡ ' + coma(mejorC.u) + '; ' + desdeC.aviso });
       }
       if (peorQueC(mejor)) mejor = constante(p, mejorC, N, antes + 'U ≡ ' + coma(mejorC.u) + ' es mejor que el óptimo numérico') || mejor;
+    }
+    return mejor;
+  }
+
+  // pulso a tope en el primer cuarto del horizonte o entre el 60 % y el 95 %, como arranque_rama de Julia
+  function pulso(p, tipo) {
+    const M = 40, U = new Float64Array(M);
+    for (let k = 0; k < M; k++) {
+      const s = ((k + 0.5) * p.T) / M;
+      U[k] = (tipo === 'temprana' ? s < 0.25 * p.T : 0.6 * p.T < s && s < 0.95 * p.T) ? p.qmax : 0;
+    }
+    return { t: [0, p.T], U };
+  }
+
+  // puede haber dos extremales (inyectar temprano o tarde): en auto se arranca el directo desde los dos pulsos,
+  // se pule cada uno con el disparo desde su adjunto y se queda el de menor J
+  function optimo(p, opts) {
+    const t0 = Date.now();
+    opts = opts || {};
+    let mejor = optimoBase(p, opts);
+    if ((opts.metodo || 'auto') !== 'auto' || !(p.qmax > 0) || !mejor.ok) return mejor;
+    const N = opts.N >= 2 ? opts.N : 401, Nd = opts.Ndirecto || 200, presupuesto = opts.presupuestoMs || 100;
+    for (const tipo of ['temprana', 'tardia']) {
+      const resto = Math.min(presupuesto / 2, 150 - (Date.now() - t0));
+      if (resto < 10) break;
+      const d = directo(p, Nd, N, pulso(p, tipo), resto);
+      if (!d.ok) continue;
+      const s = disparo(p, N, [d.z0]);
+      const c = s.ok && s.J <= d.J + 1e-7 * Math.max(1, Math.abs(d.J)) ? s : d;
+      if (c.J < mejor.J - 1e-7 * Math.max(1, Math.abs(mejor.J)))
+        mejor = Object.assign(c, { aviso: 'arranque en pulso ' + (tipo === 'temprana' ? 'temprano' : 'tardío') + ' dio menor J' + (c.aviso ? '; ' + c.aviso : '') });
     }
     return mejor;
   }
@@ -2963,6 +2999,21 @@ $('#hoja-volver').addEventListener('click', () => {
     const e = estadoInicial();
     S.p = e.p; S.ch = e.ch; S.ot = [false, false]; S.lq = e.lq; S.pm = e.pm;
   }
+  renderChips(0); renderChips(1); aplicarOpt(); sincronizarFilas(); etiquetaVolver();
+  renderLQ(); renderPM(); S.hashPend = true;
+  S.sucio = true; S.arr = false; marcarStale(); ocultarTips(); pedir();
+});
+// preset de la familia de dos extremales (dos_ramas.jl): cambia solo los parámetros; «Deshacer» vuelve a lo anterior
+$('#ramas').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p0]');
+  if (!b) return;
+  cerrarEditor(); cerrarFed();
+  if (!snap) snap = {
+    p: Object.assign({}, S.p), ch: S.ch.map(l => l.map(c => Object.assign({}, c))), ot: S.ot.slice(),
+    lq: { cols: S.lq.cols.map(c => Object.assign({}, c)), sel: S.lq.sel, edit: false },
+    pm: { fl: S.pm.fl.slice(), ex: S.pm.ex.map(c => Object.assign({}, c)), edit: null }
+  };
+  S.p = Object.assign(M.base(), { n: 5, eta: 1, T: 4, Ld: 1.5, wq: 0.05, P0: +b.dataset.p0 });
   renderChips(0); renderChips(1); aplicarOpt(); sincronizarFilas(); etiquetaVolver();
   renderLQ(); renderPM(); S.hashPend = true;
   S.sucio = true; S.arr = false; marcarStale(); ocultarTips(); pedir();

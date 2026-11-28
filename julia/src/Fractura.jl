@@ -29,7 +29,7 @@ export objetivo1, objetivo3, objetivo4, semilla_lectura, regresion, cifras_repor
        gradiente_contra_fd_at2, quiebre_at2, seguimiento_at2, rampa_at2, P_AT2_CONTROL, BLANCOS_AT2,
        NS_MALLA_AT2, TAUS_QUIEBRE_AT2, figura_at2_control, escribir_figura_at2_control,
        ell_limite, cota_ell_limite, datos_figura_obj1, figura_obj1, escribir_figura_obj1,
-       P0S_OBJ1, US_OBJ1, TAU_LARGO_OBJ1
+       P0S_OBJ1, US_OBJ1, TAU_LARGO_OBJ1, dos_ramas, cifras_ramas, figura_dos_ramas, escribir_figura_dos_ramas
 
 const RAIZ = normpath(joinpath(@__DIR__, "..", ".."))
 
@@ -56,6 +56,7 @@ include("regresion.jl")
 include("cifras.jl")
 include("cifras_informe.jl")
 include("figuras.jl")
+include("dos_ramas.jl")
 include("datos_beamer.jl")
 
 # Se precompilan solo la semilla y la E/S (json, regresión, cifras). Los objetivos 1, 3 y 4 quedan fuera porque,

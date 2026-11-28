@@ -1,0 +1,143 @@
+{
+  "N_directo": 400,
+  "criterios": {
+    "directo_y_disparo_coinciden_en_cada_rama": true,
+    "disparo_converge_en_cada_arrancada": true,
+    "el_optimo_global_cambia_de_rama_una_vez": true,
+    "en_el_empate_coexisten_las_dos_ramas": true,
+    "hjb_elige_la_rama_global": true,
+    "hjb_queda_cerca_de_la_global": true,
+    "la_primera_accion_de_hjb_es_la_de_la_rama_global": true
+  },
+  "directo_contra_disparo_max_rel": 8.213883423959995e-6,
+  "empate": {
+    "P0": 0.45,
+    "diferencia_J": 0.00020302870242139281,
+    "tardia": {
+      "J": 0.5938743033118524,
+      "J_directo": 0.593878638308203,
+      "conmutaciones": [
+        1.8903818278663738,
+        2.6672081229963984,
+        3.732716375344933
+      ],
+      "primera_inyeccion": 1.89
+    },
+    "temprana": {
+      "J": 0.5940773320142738,
+      "J_directo": 0.5940809739185917,
+      "conmutaciones": [
+        0.8442681888238044,
+        1.075459337959059
+      ],
+      "primera_inyeccion": 0.0
+    }
+  },
+  "hjb": {
+    "alta": {
+      "J_global": 0.5194716456988092,
+      "J_lazo": 0.5199810568053856,
+      "P0": 0.7,
+      "V0": 0.5226631771260875,
+      "dif_rel": 0.006143802946135572,
+      "primera_inyeccion_lazo": 0.0,
+      "rama_global": "temprana",
+      "u0": 2.0
+    },
+    "baja": {
+      "J_global": 0.5516675922762965,
+      "J_lazo": 0.5521048663940867,
+      "P0": 0.3,
+      "V0": 0.5527169264146329,
+      "dif_rel": 0.0019021130713998216,
+      "primera_inyeccion_lazo": 1.72,
+      "rama_global": "tardia",
+      "u0": 0.0
+    },
+    "malla": [
+      161,
+      161,
+      40,
+      81
+    ]
+  },
+  "parametros": {
+    "Ld": 1.5,
+    "P0": 0.45,
+    "Pref": 0.0,
+    "T": 4.0,
+    "c": 1.0,
+    "ell0": 1.0,
+    "eta": 1.0,
+    "n": 5.0,
+    "qmax": 2.0,
+    "wT": 10.0,
+    "wp": 1.0,
+    "wq": 0.05
+  },
+  "salto": {
+    "P0": 0.45036141633802806
+  },
+  "serie": {
+    "J_tardia": [
+      0.531926103980461,
+      0.5408135414368103,
+      0.5516675922762965,
+      0.5643216147805602,
+      0.5785155371627058,
+      0.5938743033118524,
+      0.6098872341255185,
+      0.6258935934210695,
+      0.6410815643087858,
+      0.6545084679442145,
+      0.6651474814851438,
+      0.6719585860234806,
+      null
+    ],
+    "J_temprana": [
+      null,
+      0.6278372648423306,
+      0.6217655608126256,
+      0.6139904424799679,
+      0.6047251980003616,
+      0.5940773320142738,
+      0.5820023374827333,
+      0.5684562368290028,
+      0.5534522525505828,
+      0.5370715022322978,
+      0.5194716456988092,
+      0.5008923142623799,
+      0.4816560403708996
+    ],
+    "P0": [
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8
+    ],
+    "global": [
+      "tardia",
+      "tardia",
+      "tardia",
+      "tardia",
+      "tardia",
+      "tardia",
+      "temprana",
+      "temprana",
+      "temprana",
+      "temprana",
+      "temprana",
+      "temprana",
+      "temprana"
+    ]
+  }
+}
