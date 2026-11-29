@@ -1795,8 +1795,11 @@ const EST_PANEL = [[C0_PUNTOS, C1_RAYAPUNTO, C2_RAYAS]];
 const AZUL = { color: '#1F77B4', dash: [], w: 2.4, cap: 'butt' };
 // sin café, naranja ni verde: esos son del panel 0, y solo azul y rojo se repiten a propósito
 const COL_P1 = ['#00908A', '#8A6D00', '#C2185B', '#555555', '#BCBD22', '#006D5B', '#9C6B00'];
+// curvas agregadas en el panel 0: otro color, porque el siena de ESTILOS[3] se confunde con el café punteado
+const COL_P0X = ['#C2185B', '#00908A', '#8A6D00', '#555555'];
 function estC(k, e) {
   if (k === 1) return { color: COL_P1[e % COL_P1.length], dash: [6, 4], w: 2.2, cap: 'butt' };
+  if (k === 0 && e >= 3) return Object.assign({}, ESTILOS[e], { color: COL_P0X[(e - 3) % COL_P0X.length] });
   return EST_PANEL[k][e] || ESTILOS[e];
 }
 
@@ -2117,6 +2120,7 @@ function calcular(ahora) {
       const t = memoizar('t' + kd(p) + '|' + it.v, () => M.tAsentar(p, it.v, 0.99));
       it.corta = !(t !== null && t !== undefined && isFinite(t));
       it.t99 = it.corta ? 30 : t;
+      it.tl = it.t99;
       // que también se vea la despresurización: con ℓ ≈ ℓ∞ fijo, P decae a tasa η ℓ∞/(c + ℓ∞²) hasta el 1 %
       const li = it.corta ? null : M.ellInf(p, it.v);
       if (li && li.linf !== null && p.eta > 0) it.t99 = Math.max(it.t99, Math.log(100) * (p.c + li.linf * li.linf) / (p.eta * li.linf));
@@ -2124,8 +2128,10 @@ function calcular(ahora) {
     }
     tm = Math.min(400, tm * 1.05 + 0.05);
     // la curva se corta antes del 99 % de ℓ∞: se avisa en vez de dejar el punto lejos de su ℓ∞
-    const cortas = lista.filter(it => it.corta || it.t99 > tm).map(it => it.label);
+    const cortas = lista.filter(it => it.corta || it.tl > tm).map(it => it.label);
     if (cortas.length) S.avisos[0].push((cortas.length > 1 ? 'Se cortan' : 'Se corta') + ' en τ = ' + f(tm, 0) + ', antes de llegar a ℓ∞: ' + cortas.join(', ') + '.');
+    // ℓ ya llegó a ℓ∞ y lo que queda cortado es la caída de P (η chico la hace lenta)
+    else if (lista.some(it => it.t99 > tm)) S.avisos[0].push('En τ = ' + f(tm, 0) + ' la presión todavía no baja al 1\u00a0%: con η = ' + fc(p.eta) + ' la grieta se despresuriza lento.');
     const series = [];
     for (const it of lista) {
       const s = memoizar('a' + kd(p) + '|' + it.v + '|' + tm, () => M.simular(Object.assign({}, p, { P0: it.v }), 0, tm, { N: 700 }));
@@ -2515,10 +2521,10 @@ function chipHTML(k, id, est, act, etiqueta) {
 }
 function renderChips(k) {
   const tp = chipHTML(k, 'tp', AZUL, k === 0 ? 'problema' : 'nada', 'Formulación: abrir');
-  // en el panel 0 la leyenda va ordenada por P0, como en el póster
+  // la leyenda va ordenada por valor, como en el póster
   const ent = [].concat(S.ch[k].map(c => ({ v: c.v, h: chipHTML(k, c.id, estC(k, c.e), 'edit', 'Editar la curva ' + (k === 0 ? 'P(0) ' + f(c.v, 2) : 'U ' + fc(c.v))) })));
   // mismo orden en los dos paneles: azul (P₀ / U=0) primero, las editables por valor, rojo (llega a ℓd) al final
-  if (k === 0) ent.sort((a, b) => a.v - b.v);
+  ent.sort((a, b) => a.v - b.v);
   let h = tp + ent.map(e => e.h).join('');
   if (k === 0) h += chipHTML(k, 'pc', ROJO, 'nada', 'P crítica');
   if (k === 1) h += chipHTML(k, 'uc', ROJO, 'nada', 'U crítica');
@@ -3254,6 +3260,8 @@ function vistaDe(cv, caja) { const w = cv._vw; return w && !w.auto && w.cur ? w.
 let capa = null;
 function ampliar(cont, cv, titulo) {
   if (capa || S.full >= 0) return;
+  // el foco se guarda antes de mover el contenedor: moverlo se lo quita al botón ⤢
+  const foco = document.activeElement;
   const el = document.createElement('div');
   el.className = 'capa-ampl';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', titulo);
@@ -3265,7 +3273,7 @@ function ampliar(cont, cv, titulo) {
   document.body.appendChild(el);
   document.documentElement.classList.add('bloq');
   cv._ampl = true; cv._vw = { auto: true, cur: null };
-  capa = { cont, cv, hueco, el, foco: document.activeElement };
+  capa = { cont, cv, hueco, el, foco };
   el.querySelector('button').addEventListener('click', cerrarAmpl);
   el.querySelector('button').focus();
   pedir();
