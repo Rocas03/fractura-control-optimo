@@ -108,9 +108,9 @@ function escribir_figuras(d, dir = FIGURAS)
 end
 
 # Figura del acuerdo entre los tres métodos (C4): los tres controles en un par de ejes y, en un recuadro con
-# ejes propios, las diferencias punto a punto en escala logarítmica. El recuadro va arriba a la derecha,
-# donde no hay datos, y cada curva se distingue por color y por trazo.
-const TAM_ACUERDO = (w = 219.4, h = 132.0, wr = 74.0, hr = 46.0)
+# ejes propios, las diferencias punto a punto en escala logarítmica. El recuadro va en un panel aparte, debajo y
+# con el mismo eje τ: arriba a la derecha tapaba el arco saturado. Cada curva se distingue por color y por trazo.
+const TAM_ACUERDO = (w = 219.4, h = 96.0, hr = 34.0)
 const EJE_CHICO = raw"scale only axis, axis line style={line width=0.6pt}, tick style={black, line width=0.6pt}, " *
                   raw"tick align=outside, major tick length=2pt, xtick pos=lower, ytick pos=left, grid=major, " *
                   raw"grid style={black!31, opacity=0.25, line width=0.6pt}, label style={font=\tiny}, " *
@@ -124,9 +124,12 @@ escalera(t, q) = (collect(t), vcat(collect(q), q[end]))
 function figura_acuerdo(io, d)
     s = TAM_ACUERDO
     print(io, COLORES, "\\begin{tikzpicture}\n\\begin{axis}[name=principal, ", EJE, ", width=", s.w, "pt, height=",
-          s.h, "pt, ylabel={caudal \$U\$}, legend pos=south west]\n")
+          s.h, "pt, ylabel={caudal \$U\$}, xlabel={}, xticklabels={}, xmin=0, xmax=", d.pmp.t[end],
+          ", legend pos=south west]\n")
     curva(io, "k-", d.pmp.t, d.pmp.U; ancho = 1.8)
-    print(io, "\\addlegendentry{disparo: PMP, 2 incógnitas}\n")
+    # La leyenda dice qué disparo cerró: el simple tiene 2 incógnitas, ζ(0); el múltiple, M tramos.
+    print(io, "\\addlegendentry{", d.pmp.metodo == "multiple" ? "disparo múltiple: PMP, \$M=$(TRAMOS_MULTIPLE)\$" :
+          "disparo: PMP, 2 incógnitas", "}\n")
     let (t, q) = escalera(d.directo.t, d.directo.q)
         curva(io, "C0--", t, q; ancho = 1.0, extra = ", const plot")
     end
@@ -134,9 +137,10 @@ function figura_acuerdo(io, d)
     curva(io, "C2:", d.hjb.t, d.hjb.U; ancho = 1.0, extra = ", const plot")
     print(io, "\\addlegendentry{HJB: malla \$", d.hjb.nl, "^2\\times", d.hjb.nt, "\$, lazo cerrado}\n")
     print(io, "\\end{axis}\n")
-    print(io, "\\begin{axis}[at={(principal.north east)}, anchor=north east, xshift=-5pt, yshift=-5pt, ", EJE_CHICO,
-          ", width=", s.wr, "pt, height=", s.hr, "pt, ylabel={\$|\\Delta U|\$}, ",
-          "ylabel style={yshift=-2pt}, xtick={0,1,2}, enlarge x limits=0.03]\n")
+    print(io, "\\begin{axis}[at={(principal.south west)}, anchor=north west, yshift=-6pt, ", EJE_CHICO,
+          ", width=", s.w, "pt, height=", s.hr, "pt, ylabel={\$|\\Delta U|\$}, xlabel={\$\\tau\$}, ",
+          "label style={font=\\footnotesize}, tick label style={font=\\scriptsize}, ",
+          "xmin=0, xmax=", d.pmp.t[end], ", enlarge x limits=0.05]\n")
     # Piso de 1e-16 para que un cero exacto no rompa la escala logarítmica.
     curva(io, "C0--", d.dif_directo.t, max.(d.dif_directo.d, 1e-16); ancho = 0.8)
     curva(io, "C2:", d.dif_hjb.t, max.(d.dif_hjb.d, 1e-16); ancho = 0.8)
@@ -202,7 +206,7 @@ function panel_cotas(io, o)
     print(io, "\\nextgroupplot[xlabel={costo de control \$J\$}, ylabel={cota relativa [\\%]}, ymode=log, ",
           "enlarge x limits=0.08, enlarge y limits=false, ",
           @sprintf("ymin=%.4g, ymax=%.4g, ", ymin, ymax), "ytick={", join(marca_texto.(marcas), ","), "}, ",
-          "yticklabels={", rotulos, "}, legend style={at={(0.98,0.74)}, anchor=north east, font=\\tiny, draw=none, ",
+          "yticklabels={", rotulos, "}, legend style={at={(0.98,0.74)}, anchor=north east, font=\\scriptsize, draw=none, ",
           # La leyenda va en el hueco de arriba a la derecha y sin fondo: un fondo blanco semitransparente
           # destiñe las curvas que pasan por detrás, y en otras posiciones las muestras se leían como tramos
           # de curva.
@@ -217,11 +221,11 @@ function panel_cotas(io, o)
     for ri in iterados
         marca_suelta(io, Float64(ri["J"]), eta(ri), "rojo, mark=o, mark size=3pt, line width=0.9pt, forget plot")
     end
-    print(io, "\\node[anchor=north west, align=left, font=\\tiny, inner sep=1pt] at (rel axis cs:0.015,0.985) {",
-          "\$\\gamma=0\$, a la izquierda: el óptimo de control puro\\\\\n",
-          @sprintf("\$\\square\$ codo \$\\gamma=%s\$: \$+%d\$\\,\\%% de \$J\$ y \$\\eta\$ %s\$\\times\$ mejor\\\\\n",
+    print(io, "\\node[anchor=north west, align=left, font=\\scriptsize, inner sep=1pt] at (rel axis cs:0.015,0.985) {",
+          "\$\\gamma=0\$ (a la izquierda): control puro\\\\\n",
+          @sprintf("\$\\square\$ \$\\gamma=%s\$: \$J\$ \$+%d\$\\,\\%%, \$\\eta\$ %s\$\\times\$ mejor\\\\\n",
                    g(GAMMA_CODO), round(Int, 100 * (Float64(rc["J"]) / Float64(r0["J"]) - 1)), dec(eta(r0) / eta(rc), 1)),
-          @sprintf("extremo \$\\gamma=%s\$: \$+%d\$\\,\\%% de \$J\$ y %s\$\\times\$",
+          @sprintf("extremo \$\\gamma=%s\$: \$J\$ \$+%d\$\\,\\%%, \$\\eta\$ %s\$\\times\$ mejor",
                    g(Float64(rx["gamma"])), round(Int, 100 * (Float64(rx["J"]) / Float64(r0["J"]) - 1)),
                    dec(eta(r0) / eta(rx), 1)),
           isempty(iterados) ? "" :
@@ -289,7 +293,7 @@ function figura_lq(io, d)
             rotulo = fila == 1 ? "largo \$\\ell\$" : "caudal \$U\$"
             extra = fila == 2 ? ", enlarge y limits=false, ymin=-0.08, ymax=$(d.qmax + 0.3)" : ""
             print(io, "\\nextgroupplot[ylabel={", rotulo, "}", extra,
-                  fila == 2 && col == 1 ? ", legend pos=north west, legend style={font=\\tiny, draw=none, fill=none}" : "",
+                  fila == 2 && col == 1 ? ", legend pos=north west, legend style={font=\\scriptsize, draw=none, fill=none}" : "",
                   fila == 1 ? ", title={\\scriptsize " * ROTULOS_CASOS[c.cual] * "}" : "", "]\n")
             curva(io, "k-", d.t, getfield(d.nominal, campo); ancho = 1.6)
             fila == 2 && col == 1 && print(io, "\\addlegendentry{nominal}\n")
@@ -302,7 +306,7 @@ function figura_lq(io, d)
                 # mejora del LQ sobre el lazo abierto.
                 da = abs(c.ab.xT[1] - d.ellT_nominal)
                 dc = abs(c.ce.xT[1] - d.ellT_nominal)
-                print(io, "\\node[anchor=north west, align=left, font=\\tiny, inner sep=1pt] at (rel axis cs:0.03,0.97) {",
+                print(io, "\\node[anchor=north west, align=left, font=\\scriptsize, inner sep=1pt] at (rel axis cs:0.03,0.97) {",
                       "desviación en \$\\tau=T\$:\\\\\n{\\color{C1}lazo abierto \$", dec(100 * da / d.ellT_nominal, 2),
                       "\$\\,\\%} · {\\color{C0}LQ \$", dec(100 * dc / d.ellT_nominal, 2), "\$\\,\\%}\\\\\n",
                       "factor \$", dec(da / dc, 1), "\$};\n")
@@ -438,7 +442,7 @@ rotulo_objetivo(ℓd) = "extra x ticks={$ℓd}, extra x tick labels={\$\\ell_d\$
 
 function panel_libre_obj1(io, d)
     print(io, "\\nextgroupplot[xlabel={largo \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
-          "legend style={at={(0.97,0.97)}, anchor=north east, font=\\tiny, draw=none, ",
+          "legend style={at={(0.97,0.97)}, anchor=north east, font=\\scriptsize, draw=none, ",
           "fill=white, fill opacity=0.85, text opacity=1}, ",
           "title={\\scriptsize sin inyectar, \$U\\equiv0\$}]\n")
     for (k, c) in enumerate(d.libres)
@@ -457,7 +461,7 @@ rot_caudal(U) = U == round(U) ? string(round(Int, U)) : dec(U, 1)
 
 function panel_forzada_obj1(io, d)
     print(io, "\\nextgroupplot[xlabel={largo \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
-          "legend style={at={(0.97,0.03)}, anchor=south east, font=\\tiny, draw=none, ",
+          "legend style={at={(0.97,0.03)}, anchor=south east, font=\\scriptsize, draw=none, ",
           "fill=white, fill opacity=0.85, text opacity=1}, ",
           "title={\\scriptsize \$U\$ constante, hasta \$\\tau=T\$}]\n")
     for (k, c) in enumerate(d.forzadas)

@@ -87,7 +87,7 @@ function acuerdo(p = Par())
     tp = range(0.0, p.T, length = 801)
     tm200 = malla(p, 200)
     med200 = [(tm200[k] + tm200[k+1]) / 2 for k in 1:200]
-    datos = (pmp = (t = collect(tp), U = Ustar.(tp)),
+    datos = (pmp = (t = collect(tp), U = Ustar.(tp), metodo = rp["metodo"]),
              directo = (N = 200, t = collect(tm200), q = collect(dir[200].x)),
              hjb = (nl = NIVELES[end][1], nt = NIVELES[end][3], t = curvas_hjb[end].t, U = curvas_hjb[end].U),
              dif_directo = (t = med200, d = [abs(dir[200].x[k] - Ustar(med200[k])) for k in 1:200]),
