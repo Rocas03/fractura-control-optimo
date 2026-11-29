@@ -20,7 +20,7 @@ Cristóbal Castellanos y Esteban Ibarra.
 - [Informe final](entrega/informe-final.pdf), 15 páginas: el modelo, las demostraciones, todas las cifras y lo
   que queda abierto.
 - [Notebook del avance](notebook/fractura.ipynb), que GitHub muestra con sus salidas y figuras. Es el de la entrega de
-  avance (objetivos 1, 3 y 4, 280 pruebas); las 720 pruebas y el resto de los objetivos están en `julia/`.
+  avance (objetivos 1, 3 y 4, 280 pruebas); las 753 pruebas y el resto de los objetivos están en `julia/`.
 - [Póster vivo](https://rocas03.github.io/fractura-control-optimo/poster-vivo/): la página interactiva, un solo HTML que calcula en el navegador (su fuente está en `poster-vivo/index.html`).
 - [Código](julia/): el paquete de Julia que calcula cada número del póster y del informe.
 
@@ -93,7 +93,7 @@ julia +1.11.4 --project=julia -e 'using Pkg; Pkg.instantiate()'
 julia +1.11.4 --project=julia julia/test/runtests.jl
 ```
 
-La primera vez baja y precompila los paquetes. Con los paquetes ya instalados, las 720 pruebas pasan en menos
+La primera vez baja y precompila los paquetes. Con los paquetes ya instalados, las 753 pruebas pasan en menos
 de un minuto (medido el 24 de noviembre de 2026).
 
 Para regenerar los resultados:
