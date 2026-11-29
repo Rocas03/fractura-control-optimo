@@ -1846,7 +1846,7 @@ function defLQ() {
   return { cols, sel: cols[0].id, edit: false };
 }
 function defPM() { return { fl: [true, true, true, true, true], ex: [], edit: null }; }
-function defHJ() { return { n: 81, nt: 20, mapa: 'u', tau: 0, fl: true, ex: [], edit: null }; }
+function defHJ() { return { n: 161, nt: 40, mapa: 'u', tau: 0, fl: true, ex: [], edit: null }; }
 function estadoInicial() {
   const mk = (vs) => vs.map((v, i) => ({ id: nextId++, v, e: i }));
   return { p: M.base(), ch: [mk([0.15, 0.6, 1]), mk([0.6, 1.2, 2])], ax: 0, ot: [false, false], lq: defLQ(), pm: defPM(), hj: defHJ() };
