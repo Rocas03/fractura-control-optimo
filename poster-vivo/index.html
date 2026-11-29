@@ -707,8 +707,9 @@ sup{font-size:.75em;line-height:0}
   function tAsentar(p, P0, frac) {
     const li = ellInf(p, P0);
     if (li.linf === null) return null;
+    // sin crecimiento (ℓ∞ = ℓ0 salvo redondeo, p. ej. 1 + 4e-16 bajo el umbral con n = 40) ya está asentada
+    if (!(li.linf - p.ell0 > 1e-12 * Math.max(1, p.ell0))) return 0;
     const meta = p.ell0 + frac * (li.linf - p.ell0);
-    if (!(meta > p.ell0)) return 0;
     const q = Object.assign({}, p, { P0 });
     const { campo } = modelo(q);
     const o = new Float64Array(2);
@@ -2116,6 +2117,9 @@ function calcular(ahora) {
       const t = memoizar('t' + kd(p) + '|' + it.v, () => M.tAsentar(p, it.v, 0.99));
       it.corta = !(t !== null && t !== undefined && isFinite(t));
       it.t99 = it.corta ? 30 : t;
+      // que también se vea la despresurización: con ℓ ≈ ℓ∞ fijo, P decae a tasa η ℓ∞/(c + ℓ∞²) hasta el 1 %
+      const li = it.corta ? null : M.ellInf(p, it.v);
+      if (li && li.linf !== null && p.eta > 0) it.t99 = Math.max(it.t99, Math.log(100) * (p.c + li.linf * li.linf) / (p.eta * li.linf));
       tm = Math.max(tm, it.t99);
     }
     tm = Math.min(400, tm * 1.05 + 0.05);
