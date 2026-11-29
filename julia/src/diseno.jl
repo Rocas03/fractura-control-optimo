@@ -122,11 +122,14 @@ function frontera(γs; p = Par(), ts = TS_DISENO, σ = SIGMA_FISHER, q0 = fill(p
     identity.(out)
 end
 
-const GAMMAS_FRONTERA = (0.0, 1e-3, 3e-3, 1e-2, 3e-2, 0.1, 0.3, 1.0, 3.0)
+const GAMMAS_FRONTERA = (0.0, 1e-3, 3e-3, 1e-2, 3e-2, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
 
 # El codo de la frontera, donde el informe marca el fin del tramo barato. Es una elección de lectura, no
-# un resultado del cálculo; la usan el json (bloque `codo`) y la figura (`GAMMAS_ROTULADAS` en figuras.jl).
+# un resultado del cálculo; la usan el json (bloque `codo`) y la figura de la frontera (figuras.jl).
 const GAMMA_CODO = 3e-2
+
+# Sobre este gradiente proyectado el punto de la frontera es un iterado y no un óptimo: la figura lo marca en rojo.
+const UMBRAL_ITERADO = 1e-4
 
 # La frontera completa como resultado: un punto por γ, sus criterios y la lectura (qué tan ciego es el
 # óptimo de control), separada de los criterios porque puede salir en cualquiera de los dos sentidos.
@@ -150,7 +153,7 @@ function diseno_fisher(p = Par(); γs = GAMMAS_FRONTERA, ts = TS_DISENO, σ = SI
         "logdetM_no_decrece_con_gamma" => issorted(ld),
         "lambda_min_no_decrece_con_gamma" => issorted(lm),
         "el_piso_del_dominio_no_se_activa_en_ningun_optimo" => all(r.piso_en_el_optimo == 0 for r in fr),
-        "la_frontera_satura" => (ld[end] - ld[end-1]) < 0.05 * (ld[2] - ld[1]),
+        "la_frontera_satura" => (ld[end] - ld[end-1]) < 0.05 * maximum(diff(ld)),
         "el_peor_parametro_mejora_al_menos_3x" =>
             (fr[1].cota[peor] / fr[end].cota[peor]) > 3.0)
     # Lectura, no criterio: «el óptimo de control es casi ciego» se afirma solo si λ_min en γ = 0 es al

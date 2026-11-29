@@ -1,0 +1,20 @@
+{
+  "J_disparo": 0.8555855752870681,
+  "J_lc": 0.8556119669041182,
+  "V0": 0.8559082631953014,
+  "V0_menos_J": 0.00032268790823331006,
+  "criterios": {
+    "lazo_mas_cerca_que_321": true,
+    "mismo_J_que_objetivo4": true,
+    "valor_por_arriba_y_mas_cerca_que_321": true,
+    "x0_es_nodo": true
+  },
+  "dJ_lc": 2.6391617050092187e-5,
+  "e_V": 0.00032268790823331006,
+  "max_U_lc": 2.0,
+  "nP": 641,
+  "n_controles": 321,
+  "nl": 641,
+  "nt": 160,
+  "sup_dU": 0.10689664491053474
+}

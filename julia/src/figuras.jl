@@ -11,11 +11,11 @@ function datos_figuras(f3, f4, o4)
     p = Par()
     ts = range(0.0, p.T, length = 801)
     Y = f4.rd["sol"].(ts)
-    t08, U08 = curva_extremal(f3.r08, f3.p08)
-    td, Ud = curva_escalonada(f3.q08, f3.p08)
+    tc, Uc = curva_extremal(f3.rp, p)
+    td, Ud = curva_escalonada(f3.q200, p)
     (comparacion = [(nombre, c[1], c[2], c[3], c[4]) for (nombre, c) in f3.curvas],   # (nombre, t, U, ℓ, P)
-     cota = (t = t08, U = U08, td = td, Ud = Ud, N = length(f3.q08), qmax = f3.p08.qmax, T = f3.p08.T,
-             conmutaciones = collect(Float64, f3.r08["conmutaciones"])),
+     cota = (t = tc, U = Uc, td = td, Ud = Ud, N = length(f3.q200), qmax = p.qmax, T = p.T,
+             conmutaciones = collect(Float64, f3.rp["conmutaciones"])),
      retro = (t = collect(ts), U = [ustar(x2(y), ζ2(y), p) for y in Y],
               niveles = [(t = lc.t, U = lc.U, nl = f["nl"], nt = f["nt"]) for (lc, f) in zip(f4.lcs, o4["niveles"])]))
 end
@@ -59,7 +59,7 @@ function figura_comparacion(io, d)
     print(io, "\\end{groupplot}\n\\end{tikzpicture}%\n")
 end
 
-# Caso con q_max = 0,8, donde la cota se activa: el disparo contra el directo, con la conmutación marcada.
+# El arco en la cota q_max del caso base (n = 40): el disparo contra el directo, con las conmutaciones marcadas.
 function figura_cota_activa(io, d)
     s = TAMANOS.cota
     print(io, COLORES, "\\begin{tikzpicture}\n\\begin{axis}[", EJE, ", width=", s.w, "pt, height=", s.h, "pt, ",
@@ -156,17 +156,14 @@ end
 
 # Figura de la frontera de Fisher, en dos paneles. El izquierdo no grafica log det M sino su consecuencia
 # legible: la cota de Cramér–Rao relativa de cada parámetro contra el costo J, en escala logarítmica, con η
-# en negro grueso porque es el único que hay que comprar. El derecho muestra los controles de los tres γ
-# que cita el texto: lo que cambia con γ es la forma del control (de rampa decreciente a pulso tardío
-# saturado), no su tamaño.
-# El punto γ = 0,3 va aparte, en rojo y hueco, porque Ipopt agotó sus iteraciones ahí: es un iterado y no
-# un óptimo.
+# en negro grueso. El derecho muestra los controles de los tres γ que cita el texto.
+# Los puntos donde el gradiente proyectado quedó sobre UMBRAL_ITERADO van aparte, en rojo y hueco: son
+# iterados y no óptimos. Cuáles son, y cuál es el extremo (el último γ), se lee del json.
 const TAM_FRONTERA = (w = 152.0, h = 122.0, sep = 46.0)
 # En el orden de PARS_SENS; `pars` del json lo confirma en tiempo de escritura.
 const TRAZOS_PARS = ("C0--", "C2:", "k-", "C1-.")
 const ANCHOS_PARS = (1.0, 1.0, 1.8, 1.0)
 const ROTULOS_PARS = Dict("n" => "n", "c" => "c", "η" => "\\eta", "P0" => "P_0")
-const GAMMAS_ROTULADAS = (codo = GAMMA_CODO, iterado = 0.3, extremo = 3.0)
 
 # El punto de la frontera con ese γ. La comparación es exacta porque los γ son los mismos literales de
 # GAMMAS_FRONTERA.
@@ -192,12 +189,20 @@ function panel_cotas(io, o)
     J = [Float64(r["J"]) for r in fr]
     cota(k) = [100 * Float64(r["cota_relativa"][k]) for r in fr]
     k_eta = findfirst(isequal("η"), pars)
-    r0, rc, ri, rx = fr[1], punto_gamma(fr, GAMMAS_ROTULADAS.codo), punto_gamma(fr, GAMMAS_ROTULADAS.iterado),
-                     punto_gamma(fr, GAMMAS_ROTULADAS.extremo)
+    r0, rc, rx = fr[1], punto_gamma(fr, GAMMA_CODO), fr[end]
+    iterados = filter(r -> Float64(r["grad_proy"]) > UMBRAL_ITERADO, fr)
     eta(r) = 100 * Float64(r["cota_relativa"][k_eta])
+    # El rango sale de los datos: abajo, un margen bajo la cota menor; arriba, una década libre para el
+    # recuadro de texto y la leyenda, que van sobre las curvas.
+    todas = [c for k in eachindex(pars) for c in cota(k)]
+    ymin, ymax = minimum(todas) / 1.5, 10 * maximum(todas)
+    marcas = filter(t -> ymin <= t <= ymax, [0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100])
+    marca_texto(t) = isinteger(t) ? string(Int(t)) : string(t)
+    rotulos = join((replace(marca_texto(t), "." => "{,}") for t in marcas), ",")
     print(io, "\\nextgroupplot[xlabel={costo de control \$J\$}, ylabel={cota relativa [\\%]}, ymode=log, ",
-          "enlarge x limits=0.08, enlarge y limits=false, ymin=0.15, ymax=250, ytick={0.3,1,3,10,30,100}, ",
-          "yticklabels={0{,}3,1,3,10,30,100}, legend style={at={(0.98,0.74)}, anchor=north east, font=\\tiny, draw=none, ",
+          "enlarge x limits=0.08, enlarge y limits=false, ",
+          @sprintf("ymin=%.4g, ymax=%.4g, ", ymin, ymax), "ytick={", join(marca_texto.(marcas), ","), "}, ",
+          "yticklabels={", rotulos, "}, legend style={at={(0.98,0.74)}, anchor=north east, font=\\tiny, draw=none, ",
           # La leyenda va en el hueco de arriba a la derecha y sin fondo: un fondo blanco semitransparente
           # destiñe las curvas que pasan por detrás, y en otras posiciones las muestras se leían como tramos
           # de curva.
@@ -206,28 +211,35 @@ function panel_cotas(io, o)
         curva_marcada(io, TRAZOS_PARS[k], J, cota(k); ancho = ANCHOS_PARS[k])
         print(io, "\\addlegendentry{\$", ROTULOS_PARS[pars[k]], "\$}\n")
     end
-    # El codo y el iterado, sobre la curva de η. Van después de las curvas para quedar encima, y
+    # El codo y los iterados, sobre la curva de η. Van después de las curvas para quedar encima, y
     # fuera de la leyenda (`forget plot`).
     marca_suelta(io, Float64(rc["J"]), eta(rc), "black, mark=square, mark size=3pt, line width=0.9pt, forget plot")
-    marca_suelta(io, Float64(ri["J"]), eta(ri), "rojo, mark=o, mark size=3pt, line width=0.9pt, forget plot")
+    for ri in iterados
+        marca_suelta(io, Float64(ri["J"]), eta(ri), "rojo, mark=o, mark size=3pt, line width=0.9pt, forget plot")
+    end
     print(io, "\\node[anchor=north west, align=left, font=\\tiny, inner sep=1pt] at (rel axis cs:0.015,0.985) {",
           "\$\\gamma=0\$, a la izquierda: el óptimo de control puro\\\\\n",
-          @sprintf("\$\\square\$ codo \$\\gamma=0{,}03\$: \$+%d\$\\,\\%% de \$J\$ y \$\\eta\$ %s\$\\times\$ mejor\\\\\n",
-                   round(Int, 100 * (Float64(rc["J"]) / Float64(r0["J"]) - 1)), dec(eta(r0) / eta(rc), 1)),
-          @sprintf("extremo \$\\gamma=3\$: \$+%d\$\\,\\%% de \$J\$ y %s\$\\times\$\\\\\n",
-                   round(Int, 100 * (Float64(rx["J"]) / Float64(r0["J"]) - 1)), dec(eta(r0) / eta(rx), 1)),
-          "{\\color{rojo}\$\\circ\$} \$\\gamma=0{,}3\$: iterado, no óptimo};\n")
+          @sprintf("\$\\square\$ codo \$\\gamma=%s\$: \$+%d\$\\,\\%% de \$J\$ y \$\\eta\$ %s\$\\times\$ mejor\\\\\n",
+                   g(GAMMA_CODO), round(Int, 100 * (Float64(rc["J"]) / Float64(r0["J"]) - 1)), dec(eta(r0) / eta(rc), 1)),
+          @sprintf("extremo \$\\gamma=%s\$: \$+%d\$\\,\\%% de \$J\$ y %s\$\\times\$",
+                   g(Float64(rx["gamma"])), round(Int, 100 * (Float64(rx["J"]) / Float64(r0["J"]) - 1)),
+                   dec(eta(r0) / eta(rx), 1)),
+          isempty(iterados) ? "" :
+          string("\\\\\n{\\color{rojo}\$\\circ\$} \$\\gamma=", join((g(Float64(r["gamma"])) for r in iterados), ";\\,"),
+                 "\$: ", length(iterados) == 1 ? "iterado, no óptimo" : "iterados, no óptimos"),
+          "};\n")
 end
 
 function panel_controles(io, o)
     p = Par()
     fr = o["frontera"]
-    print(io, "\\nextgroupplot[ylabel={caudal \$U\$}, enlarge y limits=false, ymin=-0.08, ymax=", p.qmax + 0.3,
+    # Sobre q_max queda aire para la leyenda: un control saturado al comienzo pasaría por detrás de ella.
+    print(io, "\\nextgroupplot[ylabel={caudal \$U\$}, enlarge y limits=false, ymin=-0.08, ymax=", p.qmax + 0.9,
           ", enlarge x limits=0.03, xtick={0,1,2}, legend style={at={(0.02,0.98)}, anchor=north west, ",
           "font=\\scriptsize, draw=none, fill=none}]\n")
     for (γ, trazo, rotulo, ancho) in ((0.0, "k-", "\$\\gamma=0\$: control puro", 1.6),
-                                      (GAMMAS_ROTULADAS.codo, "C0--", "\$\\gamma=0{,}03\$: el codo", 1.1),
-                                      (GAMMAS_ROTULADAS.extremo, "C1-.", "\$\\gamma=3\$: diseño", 1.1))
+                                      (GAMMA_CODO, "C0--", "\$\\gamma=$(g(GAMMA_CODO))\$: el codo", 1.1),
+                                      (Float64(fr[end]["gamma"]), "C1-.", "\$\\gamma=$(g(Float64(fr[end]["gamma"])))\$: diseño", 1.1))
         q = Float64.(punto_gamma(fr, γ)["q"])
         let (t, u) = escalera(malla(p, length(q)), q)
             curva(io, trazo, t, u; ancho, extra = ", const plot")

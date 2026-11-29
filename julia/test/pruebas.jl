@@ -1116,24 +1116,26 @@ end
 @testset "cifras del informe: cobertura, nombres y una cifra contra su json" begin
     c, fuera = cifras_informe(; detalle = true)
     @test length(c) > 0
-    # 388 cifras: las de los cinco json de final/ más 11 del bloque borde de HJB del avance; quedan fuera 71 valores
-    # (strings, booleanos, nulos y vectores largos).
-    @test length(c) == 388
-    @test length(fuera) == 71
+    # 413 cifras: las de los cinco json de final/, 11 del bloque borde de HJB (objetivo4_hjb.json), 12 de la malla 641
+    # (hjb_641.json) y 13 de la estimación de El Teniente (calibracion_teniente.json); quedan fuera 73 valores
+    # (strings, booleanos, nulos, vectores largos y las secciones de criterios).
+    @test length(c) == 413
+    @test length(fuera) == 73
     nombres = first.(c)
     @test allunique(nombres)
     @test all(n -> occursin(r"^[A-Za-z]+$", n), nombres)
     # La regla clave → nombre, con los dos casos que la complican: dígitos y separadores.
     @test trozo_nombre("J_directo_N400") == "JDirectoNCuatroCeroCero"
     @test trozo_nombre("reposo_n1") == "ReposoNUno"
-    # Una cifra conocida: J del disparo en el acuerdo de los tres métodos, con 4 cifras significativas y coma.
+    # Una cifra conocida: J del disparo en el acuerdo de los tres métodos (caso base n = 40), con 4 cifras
+    # significativas y coma.
     d = Dict(c)
     b = JSON.parsefile(joinpath(RES_FINAL, "acuerdo_tres_metodos.json"))
-    @test round(b["J_disparo"], sigdigits = 4) == 0.3719
-    @test d["acuJDisparo"] == "0{,}3719"
+    @test round(b["J_disparo"], sigdigits = 4) == 0.8556
+    @test d["acuJDisparo"] == "0{,}8556"
     @test d["dosNTramos"] == "50"
-    # Borde artificial de HJB, leído del json del avance: dV0 = 0 exacto es el resultado.
-    bh = JSON.parsefile(joinpath(RES_AVANCE, "objetivo4_hjb.json"))["borde"]
+    # Borde artificial de HJB, leído del json del caso base n = 40 en final/: dV0 = 0 exacto es el resultado.
+    bh = JSON.parsefile(joinpath(RES_FINAL, "objetivo4_hjb.json"))["borde"]
     @test bh["dV0"] == 0.0
     @test d["hjbBordeDVCero"] == "0"
     @test bh["lmax"] == 3.015

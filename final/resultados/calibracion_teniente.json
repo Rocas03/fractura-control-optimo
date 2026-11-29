@@ -1,0 +1,19 @@
+{
+  "E_GPa": 53.0,
+  "E_prima_GPa": 55.208333333333336,
+  "H_m": 40.0,
+  "KIc_MPa_raiz_m": 2.0,
+  "L_diseno_m": 20.0,
+  "L_m": 169.54377472864002,
+  "caudal_L_s": 6.3,
+  "cociente_L": 8.477188736432002,
+  "criterios": {
+    "factor_es_cociente_a_la_tres_medios": true,
+    "volumen_de_vuelta": true
+  },
+  "factor_KIc_para_diseno": 24.68185397761323,
+  "minutos": 30.0,
+  "nu": 0.2,
+  "p_neta_en_L_diseno_MPa": 0.252313252202016,
+  "volumen_m3": 11.34
+}

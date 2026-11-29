@@ -13,12 +13,14 @@ const CIFRAS_FINAL = joinpath(RAIZ, "final", "informe", "cifras-final.tex")
 # Los json de la entrega final, cada uno con su prefijo de macro; `cruce_lyapunov_atribucion` lo escribe
 # julia/cruce_atribucion.jl.
 const JSON_INFORME = (("objetivo2_lineal", "dos"), ("acuerdo_tres_metodos", "acu"),
-                      ("diseno_fisher", "fis"), ("objetivo5_at2", "atf"), ("cruce_lyapunov_atribucion", "cru"))
-# El informe cita además un bloque de avance/resultados/objetivo4_hjb.json, la prueba del borde artificial
-# de HJB. `avance/` es una entrega cerrada y acá solo se lee; el prefijo `hjb` evita chocar con las cifras
-# del avance.
-const RES_AVANCE = joinpath(RAIZ, "avance", "resultados")
-const JSON_AVANCE_INFORME = (("objetivo4_hjb", "hjb", ["borde"]),)
+                      ("diseno_fisher", "fis"), ("objetivo5_at2", "atf"), ("cruce_lyapunov_atribucion", "cru"),
+                      # Dos corridas aparte: la cuarta malla de HJB (julia/hjb_641.jl, ~200 s) y la estimación de
+                      # El Teniente del §2.4 (julia/calibracion_teniente.jl).
+                      ("hjb_641", "hjbf"), ("calibracion_teniente", "cal"))
+# El informe cita además un bloque de objetivo4_hjb.json, la prueba del borde artificial de HJB. Desde el caso
+# base n = 40 ese json es el de final/resultados (lo escribe regenerar_final.jl); el del avance quedó con n = 2.
+# El prefijo `hjb` evita chocar con las cifras de cifras-base.tex.
+const JSON_BLOQUES_INFORME = (("objetivo4_hjb", "hjb", ["borde"]),)
 const MAX_COMPONENTES = 4
 const PALABRA_DIGITO = ("Cero", "Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve")
 
@@ -78,8 +80,8 @@ function cifras_informe(res = RES_FINAL; detalle = false)
         exigir(b isa AbstractDict, "$archivo.json no es un diccionario")
         _recorrer!(c, fuera, prefijo, String[], b)
     end
-    for (archivo, prefijo, ruta) in JSON_AVANCE_INFORME
-        b = JSON.parsefile(joinpath(RES_AVANCE, archivo * ".json"))
+    for (archivo, prefijo, ruta) in JSON_BLOQUES_INFORME
+        b = JSON.parsefile(joinpath(res, archivo * ".json"))
         exigir(b isa AbstractDict, "$archivo.json no es un diccionario")
         sub = b
         for k in ruta

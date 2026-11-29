@@ -5,6 +5,9 @@
 using Fractura, JSON, Test
 
 isdir(RES) || error("no está $RES")
+# Desde el caso base n = 40 (commit 6054021) este código ya no reproduce el avance, que se calculó con n = 2: el
+# avance se regenera desde el commit 7bc8770, y el caso base actual, con julia/regenerar_final.jl.
+Fractura.Par().n == 2 || error("regenerar.jl es el avance (n = 2): con n = $(Fractura.Par().n) usar julia/regenerar_final.jl")
 
 # %% c023
 o1 = objetivo1();

@@ -61,7 +61,7 @@ function objetivo3()
                                                           diagnosticos(r.x, p)) for (N, r) in directo)
     res["directo"]["200"]["z0"] = z0_directo
     criterios["disparo_converge"] = rp["exito"] && rp["norma_residuo"] < 1e-10
-    criterios["disparo_J_0.37186200"] = abs(rp["J"] - 0.37186200) ≤ 1e-8
+    criterios["disparo_J_0.85558557528659"] = abs(rp["J"] - 0.85558557528659) ≤ 1e-8
     criterios["disparo_bajo_directo_todo_N"] = all(rp["J"] < r.fun for r in values(directo))
     criterios["z0_disparo_cerca_de_z0_directo_N200_5e-3"] = maximum(abs, rp["z0"] .- z0_directo) ≤ 5e-3
     criterios["H_oscilacion_1e-8"] = rp["H_oscilacion"] ≤ 1e-8
@@ -120,23 +120,17 @@ function objetivo3()
     res["pref"] = pref
     criterios["pref_disparo_converge"] = all(r["exito"] for r in pref)
 
-    # Con qmax = 0.8 la cota se activa al inicio: un solo arco en la cota, y el instante en que el directo sale
-    # de ella tiene que caer a menos de un tramo h de la conmutación del disparo.
-    p08 = con(p; qmax = 0.8)
-    r08 = resolver(p08, SEMILLA)
-    d08 = cascada_directo(p08)[200]
-    q08 = d08.x
-    h = p08.T / 200
-    en_cota = findall(≥(p08.qmax - 1e-12), q08)
-    t_directo = isempty(en_cota) ? nothing : en_cota[end] * h
-    res["qmax08"] = merge(sin_sol(r08), Dict{String, Any}("directo_N200" => diagnosticos(q08, p08), "J_directo_N200" => d08.fun,
-                                                          "dJ" => d08.fun - r08["J"], "t_salida_cota_directo" => t_directo,
-                                                          "h" => h, "fijadas" => d08.fijadas,
-                                                          "dJ_fijar" => d08.fun - d08.fun_sin_fijar))
-    criterios["qmax08_converge"] = r08["exito"] && r08["norma_residuo"] < 1e-10
-    criterios["qmax08_dJ_1e-5"] = abs(d08.fun - r08["J"]) ≤ 1e-5
-    criterios["qmax08_un_arco_conmutacion_h"] = !isempty(en_cota) && all(diff(en_cota) .== 1) &&
-                                                !isempty(r08["conmutaciones"]) && abs(r08["conmutaciones"][1] - t_directo) ≤ h
+    # Con n = 40 la cota q_max se activa en el caso base: un solo arco en la cota, y el directo entra y sale de
+    # ella a menos de un tramo h de las dos conmutaciones del disparo.
+    h = p.T / 200
+    en_cota = findall(≥(p.qmax - 1e-12), q200)
+    conm = collect(Float64, rp["conmutaciones"])
+    t_entrada = isempty(en_cota) ? nothing : (en_cota[1] - 1) * h
+    t_salida = isempty(en_cota) ? nothing : en_cota[end] * h
+    res["cota"] = Dict{String, Any}("conmutaciones" => conm, "t_entrada_cota_directo" => t_entrada,
+                                    "t_salida_cota_directo" => t_salida, "h" => h, "celdas_en_cota" => length(en_cota))
+    criterios["cota_un_arco_conmutaciones_h"] = !isempty(en_cota) && all(diff(en_cota) .== 1) && length(conm) == 2 &&
+                                               abs(conm[1] - t_entrada) ≤ h && abs(conm[2] - t_salida) ≤ h
     res["criterios"] = criterios
-    res, (; rp, curvas, r08, p08, q08)
+    res, (; rp, curvas, q200)
 end

@@ -12,7 +12,7 @@ export objetivo1, objetivo3, objetivo4, semilla_lectura, regresion, cifras_repor
        gramiano_controlabilidad, gramiano_observabilidad, kalman_congelado, observabilidad_congelada,
        energia_minima, riccati, ganancia_lq, lazo_cerrado, objetivo2, contraste_semilla, nominales_semilla,
        casos_lq, datos_figura_lq, figura_lq, escribir_figura_lq,
-       RES_FINAL, cifras_informe, CIFRAS_FINAL, acuerdo, control_pmp, sup_du_directo, NS_ACUERDO, figura_acuerdo, escribir_figura_acuerdo,
+       RES_FINAL, cifras_informe, CIFRAS_FINAL, CIFRAS_BASE, acuerdo, control_pmp, sup_du_directo, NS_ACUERDO, figura_acuerdo, escribir_figura_acuerdo,
        sensibilidades, sens_presion, presion_adim, PARS_SENS, presion_dim, DIM_BASE, PISO_SENS,
        calibre_escala, calibre_vk, mover_log, invariantes, monomio, jacobiano_dim, residuo_nucleo,
        SIGMA_FISHER, fisher, cota_cramer_rao, inflacion, ajustar, experimento_cramer_rao,

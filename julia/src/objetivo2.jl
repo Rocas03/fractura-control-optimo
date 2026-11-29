@@ -295,12 +295,18 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
     tsP = range(0.0, p.T, length = 21)
     λminP = [minimum(eigvals(Symmetric(Matrix(P(t))))) for t in tsP]
     borde_P = maximum(abs.(P(p.T) - Qf))
-    hR = 1e-5
-    residual_P = maximum(range(hR, p.T - hR, length = 50)) do t
+    # Diferencia centrada con hR = 1e-6: con n = 40 el residuo con 1e-5 es el truncamiento O(h²) de la propia
+    # diferencia (medido: 6,0e-4 / 6,0e-6 / 8,5e-8 con h = 1e-4 / 1e-5 / 1e-6, max|P| = 18,6). Es el mismo h de la
+    # prueba 1.4 de Riccati, y el umbral es relativo a |P(t)| en cada t, como allí.
+    hR = 1e-6
+    residuos_P = map(range(hR, p.T - hR, length = 50)) do t
         A, B = matrices_lineales(nom, t)
         Pt = P(t)
-        maximum(abs.((P(t + hR) - P(t - hR)) / 2hR + (Pt * A + A' * Pt - (Pt * B) * (B' * Pt) / p.wq + Q)))
+        r = maximum(abs.((P(t + hR) - P(t - hR)) / 2hR + (Pt * A + A' * Pt - (Pt * B) * (B' * Pt) / p.wq + Q)))
+        (r, r / max(1.0, maximum(abs, Pt)))
     end
+    residual_P = maximum(first, residuos_P)
+    residual_P_rel = maximum(last, residuos_P)
 
     criterios = Dict{String, Any}(
         "gramianos_contra_la_semilla" => contraste_semilla(semilla_lectura(), p)["error_rel_maximo"] < TOL_SEMILLA,
@@ -316,7 +322,7 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
         "riccati_semidefinida_positiva" => minimum(λminP) > -1e-10 * maximum(abs, P(0.0)),
         "riccati_definida_positiva_antes_de_T" => all(λminP[1:end-1] .> 0),
         "riccati_condicion_de_borde_exacta" => borde_P == 0.0,
-        "riccati_residual_de_su_edo" => residual_P < 1e-8,
+        "riccati_residual_de_su_edo" => residual_P_rel < 1e-8,
         "perturbacion_nula_reproduce_la_nominal" => maximum(abs.(nulo.xT - nom.x(p.T))) < 1e-9,
         "LQ_reduce_la_desviacion_factor_3" => all(f -> f > 3, factores))
 

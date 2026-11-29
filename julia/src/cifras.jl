@@ -4,6 +4,10 @@
 # error y no escribe nada. Es una traducción fiel de un script anterior en Python, y por eso imita su
 # formato (`pot10`, `lista_py`).
 const CIFRAS = joinpath(RAIZ, "avance", "reporte", "cifras.tex")
+# Las mismas cifras para el caso base n = 40 del informe final, con los json de final/resultados. El modo
+# `caso = :final` cambia solo las afirmaciones que dependen de n: la cota sí se activa (un arco), la brecha baja
+# entre 3,5 y 4,5 veces por duplicación, y el experimento q_max = 0,8 ya no existe (lo reemplaza ese arco).
+const CIFRAS_BASE = joinpath(RAIZ, "final", "informe", "cifras-base.tex")
 
 coma(s) = replace(s, "." => "{,}")
 # x con k decimales y coma decimal.
@@ -30,7 +34,9 @@ conjunto(valores) = "\\{" * join((g(v) for v in valores), ";\\,") * "\\}"
 exigir(cond, mensaje) = cond || error("cifras_reporte: $mensaje")
 lista_py(xs) = "[" * join(("'$x'" for x in xs), ", ") * "]"
 
-function cifras_reporte(res = RES)
+function cifras_reporte(res = RES; caso = :avance)
+    exigir(caso in (:avance, :final), "caso desconocido: $caso")
+    fin = caso == :final
     leer(nombre) = JSON.parsefile(joinpath(res, nombre * ".json"))
     b1, b3, b4 = leer("objetivo1_dinamica"), leer("objetivo3_pontryagin"), leer("objetivo4_hjb")
     for (nombre, b) in (("objetivo 1", b1), ("objetivo 3", b3), ("objetivo 4", b4))
@@ -41,14 +47,22 @@ function cifras_reporte(res = RES)
     c = Pair{String, String}[]   # en orden: un Dict lo desordena
     poner(k, v) = push!(c, k => v)
     p = b3["parametros_base"]
-    exigir(p["n"] == 2, "el texto dice «con n = 2 el campo es C^infinito»: n cambió")
+    if fin
+        exigir(p["n"] == 40, "el informe final dice que el caso base es n = 40: n cambió")
+    else
+        exigir(p["n"] == 2, "el texto dice «con n = 2 el campo es C^infinito»: n cambió")
+    end
     exigir(p["Pref"] == 0, "el costo (2) del reporte no tiene P_ref")
     for k in ("n", "c", "eta", "ell0", "P0", "T", "Ld", "wT", "wp", "wq", "qmax")
         poner("par" * replace(k, "0" => "cero"), g(p[k]))
     end
     d200 = b3["directo"]["200"]
     Umax = b3["disparo_penalizado"]["U_max"]
-    exigir(d200["n_cota_sup"] == 0 && Umax < p["qmax"], "la cota q_max se activa en el caso base")
+    if fin
+        exigir(d200["n_cota_sup"] >= 1 && abs(Umax - p["qmax"]) <= 1e-9, "la cota q_max ya no se activa en el caso base")
+    else
+        exigir(d200["n_cota_sup"] == 0 && Umax < p["qmax"], "la cota q_max se activa en el caso base")
+    end
     exigir(d200["n_cota_inf"] == 0, "el óptimo del caso base toca U = 0 antes de T")
     poner("maxU", dec(Umax, 2))
 
@@ -72,8 +86,14 @@ function cifras_reporte(res = RES)
     Ns = sort(collect(keys(b3["directo"])); by = N -> parse(Int, N))
     brechas = [b3["directo"][N]["J_menos_disparo"] for N in Ns]
     razones = Set(dec(brechas[i] / brechas[i + 1], 1) for i in 1:length(brechas) - 1)
-    exigir(razones == Set([dec(4.0, 1)]), "la brecha directo-disparo no baja 4 veces por duplicación: $razones")
-    poner("razonBrecha", only(razones))
+    if fin
+        r = [brechas[i] / brechas[i + 1] for i in 1:length(brechas) - 1]
+        exigir(all(3.5 <= x <= 4.5 for x in r), "la brecha directo-disparo no baja ≈4 veces por duplicación: $r")
+        poner("razonBrecha", dec(minimum(r), 1) * (dec(minimum(r), 1) == dec(maximum(r), 1) ? "" : "--" * dec(maximum(r), 1)))
+    else
+        exigir(razones == Set([dec(4.0, 1)]), "la brecha directo-disparo no baja 4 veces por duplicación: $razones")
+        poner("razonBrecha", only(razones))
+    end
     poner("Nprimero", Ns[1])
     poner("Nultimo", Ns[end])
     poner("brechaPrimero", sci(brechas[1], 2))
@@ -121,7 +141,18 @@ function cifras_reporte(res = RES)
     poner("rampaB", dec(cmp_["rampa"]["b"], 2))
     poner("rampaPct", pct((cmp_["rampa"]["J"] - Js) / Js, 2))
 
-    # Cota activa
+    # Cota activa: en el avance, el experimento q_max = 0,8; en el caso base n = 40, el arco del propio caso base.
+    if fin
+        ca = b3["cota"]
+        exigir(length(ca["conmutaciones"]) == 2, "el arco en la cota no tiene exactamente dos conmutaciones")
+        exigir(abs(ca["t_entrada_cota_directo"] - ca["conmutaciones"][1]) <= ca["h"] &&
+               abs(ca["t_salida_cota_directo"] - ca["conmutaciones"][2]) <= ca["h"],
+               "el directo no entra o no sale de la cota a una celda de las conmutaciones")
+        exigir(ca["celdas_en_cota"] == d200["n_cota_sup"], "las celdas en la cota no son las del diagnóstico N = 200")
+        poner("conmEntrada", dec(ca["conmutaciones"][1], 3))
+        poner("conmSalida", dec(ca["conmutaciones"][2], 3))
+        poner("celdasCota", string(ca["celdas_en_cota"]))
+    else
     q8 = b3["qmax08"]
     exigir(length(q8["conmutaciones"]) == 1, "con q_max = 0,8 no hay exactamente una conmutación")
     exigir(abs(q8["t_salida_cota_directo"] - q8["conmutaciones"][1]) <= q8["h"],
@@ -130,6 +161,7 @@ function cifras_reporte(res = RES)
     poner("conmutacion", dec(q8["conmutaciones"][1], 3))
     poner("dJcota", sci(abs(q8["dJ"])))
     poner("cotaPct", pct((q8["J"] - Js) / Js, 2))
+    end
 
     # Variante terminal
     te = b3["terminal"]
@@ -145,11 +177,27 @@ function cifras_reporte(res = RES)
     niv = b4["niveles"]
     dl, dP = niv[1]["dominio_ell"], niv[1]["dominio_P"]
     exigir(all(f["dominio_ell"] == dl && f["dominio_P"] == dP for f in niv), "el dominio cambia entre mallas")
-    exigir(dP[2] > 1.5 * dp["pico_P"]["P"], "el dominio en P no cubre el pico de presión con margen")
+    if fin
+        # Con n = 40 el pico de P (≈ 0,98) queda a 22 % del borde P = 1,2: el margen lo respalda la prueba del borde
+        # amplio (P hasta 1,5 con el mismo paso), que tiene que dejar V(0, x0) igual.
+        exigir(dP[2] > dp["pico_P"]["P"], "el dominio en P no cubre el pico de presión")
+        exigir(b4["borde"]["Pmax"] > 1.5 * dp["pico_P"]["P"] && abs(b4["borde"]["dV0"]) < 1e-4,
+               "el borde amplio no cubre el pico con margen o mueve V(0, x0)")
+    else
+        exigir(dP[2] > 1.5 * dp["pico_P"]["P"], "el dominio en P no cubre el pico de presión con margen")
+    end
     poner("domEll", "[$(g(dl[1]));\\,$(g(dl[2]))]")
     poner("domP", "[$(g(dP[1]));\\,$(g(dP[2]))]")
     ordenes = [log2(q) for q in b4["cocientes_e_V"]]
-    exigir(all(0.8 <= o <= 1.3 for o in ordenes), "el orden de V_h no es cercano a 1: $ordenes")
+    if fin
+        # Con n = 40 la malla gruesa queda bajo J* (preasintótica): el texto dice que desde la malla media V_h baja
+        # a J* por arriba, sin afirmar un orden.
+        exigir(all(f["V0_menos_J"] > 0 for f in niv[2:end]) && all(>=(1.5), b4["cocientes_e_V"][2:end]),
+               "V_h no baja a J* por arriba desde la malla media")
+        exigir(niv[1]["V0_menos_J"] < 0, "la malla gruesa ya no queda bajo J*: revisar el texto del §6")
+    else
+        exigir(all(0.8 <= o <= 1.3 for o in ordenes), "el orden de V_h no es cercano a 1: $ordenes")
+    end
     for (i, f) in enumerate(niv)
         poner("errV$("ABC"[i])", pct(f["e_V_rel"], 2))
         poner("malla$("ABC"[i])", "$(f["nl"])^2\\times$(f["nt"])")
