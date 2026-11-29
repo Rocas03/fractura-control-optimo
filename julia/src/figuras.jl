@@ -80,10 +80,13 @@ function figura_cota_activa(io, d)
 end
 
 # Retroalimentación (C4): U* del PMP contra el lazo cerrado de HJB en tres mallas.
-function figura_retroalimentacion(io, d)
+# En la entrega final la leyenda va sobre el eje, en dos columnas: dentro, la malla gruesa la atravesaba.
+function figura_retroalimentacion(io, d; leyenda_arriba = false)
     s = TAMANOS.retro
+    leyenda = leyenda_arriba ? "legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, column sep=6pt}" :
+              "legend pos=south west"
     print(io, COLORES, "\\begin{tikzpicture}\n\\begin{axis}[", EJE, ", width=", s.w, "pt, height=", s.h, "pt, ",
-          "ylabel={caudal \$U\$}, legend pos=south west]\n")
+          "ylabel={caudal \$U\$}, ", leyenda, "]\n")
     curva(io, "k-", d.t, d.U; ancho = 1.8)
     print(io, "\\addlegendentry{\$U^*\$ del PMP}\n")
     for (n, trazo) in zip(d.niveles, ("C0:", "C1-.", "C2--"))
@@ -94,10 +97,11 @@ function figura_retroalimentacion(io, d)
 end
 
 # Escribe las tres figuras del avance, una por archivo .tex.
-function escribir_figuras(d, dir = FIGURAS)
+function escribir_figuras(d, dir = FIGURAS; final = false)
     mkpath(dir)
+    retro(io, x) = figura_retroalimentacion(io, x; leyenda_arriba = final)
     for (nombre, f, x) in (("comparacion", figura_comparacion, d.comparacion), ("cota-activa", figura_cota_activa, d.cota),
-                           ("retroalimentacion", figura_retroalimentacion, d.retro))
+                           ("retroalimentacion", retro, d.retro))
         archivo = joinpath(dir, nombre * ".tex")
         open(archivo, "w") do io
             println(io, "% Escrito por julia/src (paquete Fractura). No editar a mano.")
@@ -125,22 +129,22 @@ function figura_acuerdo(io, d)
     s = TAM_ACUERDO
     print(io, COLORES, "\\begin{tikzpicture}\n\\begin{axis}[name=principal, ", EJE, ", width=", s.w, "pt, height=",
           s.h, "pt, ylabel={caudal \$U\$}, xlabel={}, xticklabels={}, xmin=0, xmax=", d.pmp.t[end],
-          ", legend pos=south west]\n")
+          ", legend style={at={(0.01,0.98)}, anchor=north west}, legend image post style={xscale=0.6}]\n")
     curva(io, "k-", d.pmp.t, d.pmp.U; ancho = 1.8)
     # La leyenda dice qué disparo cerró: el simple tiene 2 incógnitas, ζ(0); el múltiple, M tramos.
-    print(io, "\\addlegendentry{", d.pmp.metodo == "multiple" ? "disparo múltiple: PMP, \$M=$(TRAMOS_MULTIPLE)\$" :
-          "disparo: PMP, 2 incógnitas", "}\n")
+    print(io, "\\addlegendentry{", d.pmp.metodo == "multiple" ? "disparo múltiple, \$M=$(TRAMOS_MULTIPLE)\$" :
+          "disparo simple", "}\n")
     let (t, q) = escalera(d.directo.t, d.directo.q)
         curva(io, "C0--", t, q; ancho = 1.0, extra = ", const plot")
     end
-    print(io, "\\addlegendentry{directo: Ipopt, \$N=", d.directo.N, "\$}\n")
+    print(io, "\\addlegendentry{directo, \$N=", d.directo.N, "\$}\n")
     curva(io, "C2:", d.hjb.t, d.hjb.U; ancho = 1.0, extra = ", const plot")
-    print(io, "\\addlegendentry{HJB: malla \$", d.hjb.nl, "^2\\times", d.hjb.nt, "\$, lazo cerrado}\n")
+    print(io, "\\addlegendentry{HJB, malla \$", d.hjb.nl, "^2\\times", d.hjb.nt, "\$}\n")
     print(io, "\\end{axis}\n")
     print(io, "\\begin{axis}[at={(principal.south west)}, anchor=north west, yshift=-6pt, ", EJE_CHICO,
           ", width=", s.w, "pt, height=", s.hr, "pt, ylabel={\$|\\Delta U|\$}, xlabel={\$\\tau\$}, ",
           "label style={font=\\footnotesize}, tick label style={font=\\scriptsize}, ",
-          "xmin=0, xmax=", d.pmp.t[end], ", enlarge x limits=0.05]\n")
+          "xmin=0, xmax=", d.pmp.t[end], ", enlarge x limits=0.05, ytick={1e-15,1e-10,1e-5,1}]\n")
     # Piso de 1e-16 para que un cero exacto no rompa la escala logarítmica.
     curva(io, "C0--", d.dif_directo.t, max.(d.dif_directo.d, 1e-16); ancho = 0.8)
     curva(io, "C2:", d.dif_hjb.t, max.(d.dif_hjb.d, 1e-16); ancho = 0.8)
@@ -252,7 +256,8 @@ function panel_controles(io, o)
     end
     print(io, "\\draw[gris40, dotted, line width=0.8pt] ({rel axis cs:0,0} |- {axis cs:0,", p.qmax,
           "}) -- ({rel axis cs:1,0} |- {axis cs:0,", p.qmax, "});\n")
-    print(io, "\\node[anchor=north east, xshift=-2pt, yshift=-2pt, font=\\scriptsize, text=gris30] at (axis cs:",
+    # Sobre la línea y a la derecha: debajo, el escalón del codo en τ ≈ 1,75 lo cruzaba.
+    print(io, "\\node[anchor=south east, xshift=-1pt, yshift=1pt, font=\\scriptsize, text=gris30] at (axis cs:",
           p.T, ",", p.qmax, ") {\$q_{\\max}\$};\n")
 end
 
@@ -293,7 +298,8 @@ function figura_lq(io, d)
             rotulo = fila == 1 ? "largo \$\\ell\$" : "caudal \$U\$"
             extra = fila == 2 ? ", enlarge y limits=false, ymin=-0.08, ymax=$(d.qmax + 0.3)" : ""
             print(io, "\\nextgroupplot[ylabel={", rotulo, "}", extra,
-                  fila == 2 && col == 1 ? ", legend pos=north west, legend style={font=\\scriptsize, draw=none, fill=none}" : "",
+                  fila == 2 && col == 1 ? ", legend style={at={(0.91,0.0)}, anchor=south east, font=\\scriptsize, draw=none, " *
+                                     "fill=none, row sep=-1pt}, legend image post style={xscale=0.5}" : "",
                   fila == 1 ? ", title={\\scriptsize " * ROTULOS_CASOS[c.cual] * "}" : "", "]\n")
             curva(io, "k-", d.t, getfield(d.nominal, campo); ancho = 1.6)
             fila == 2 && col == 1 && print(io, "\\addlegendentry{nominal}\n")
@@ -307,7 +313,7 @@ function figura_lq(io, d)
                 da = abs(c.ab.xT[1] - d.ellT_nominal)
                 dc = abs(c.ce.xT[1] - d.ellT_nominal)
                 print(io, "\\node[anchor=north west, align=left, font=\\scriptsize, inner sep=1pt] at (rel axis cs:0.03,0.97) {",
-                      "desviación en \$\\tau=T\$:\\\\\n{\\color{C1}lazo abierto \$", dec(100 * da / d.ellT_nominal, 2),
+                      "desviación relativa en \$\\tau=T\$:\\\\\n{\\color{C1}lazo abierto \$", dec(100 * da / d.ellT_nominal, 2),
                       "\$\\,\\%} · {\\color{C0}LQ \$", dec(100 * dc / d.ellT_nominal, 2), "\$\\,\\%}\\\\\n",
                       "factor \$", dec(da / dc, 1), "\$};\n")
             else
@@ -335,7 +341,7 @@ end
 # la derecha el daño α(x) que produce, etapa por etapa. El recuadro compara |Λ − blanco| del cerrado y del
 # descenso en escala logarítmica. No se usa groupplot porque el recuadro necesita anclarse a un eje con
 # nombre.
-const TAM_AT2 = (w = 148.0, h = 122.0, sep = 50.0, wr = 66.0, hr = 40.0)
+const TAM_AT2 = (w = 148.0, h = 122.0, sep = 50.0, wr = 60.0, hr = 40.0)
 # Las seis etapas, de la más clara a la más oscura, distintas por color y por trazo.
 const TRAZOS_AT2 = ("C0:", "C2:", "C0--", "C2--", "C1--", "k-")
 const ANCHOS_AT2 = (0.8, 0.8, 0.9, 0.9, 1.0, 1.6)
@@ -345,20 +351,22 @@ function panel_programa_at2(io, d)
     k = collect(1.0:length(d.blancos))
     print(io, "\\begin{axis}[name=programa, ", EJE, ", width=", s.w, "pt, height=", s.h,
           "pt, xlabel={etapa \$k\$}, ylabel={carga \$d_k/(\\varepsilon_c L)\$}, ",
-          "xtick={1,2,3,4,5,6}, enlarge x limits=0.06, enlarge y limits=false, ymin=0, ymax=0.62, ",
-          "ytick={0,0.1,0.2,0.3,0.4,0.5,0.6}, yticklabels={0,,0{,}2,,0{,}4,,0{,}6}, ",
-          "legend style={at={(0.03,0.97)}, anchor=north west, font=\\scriptsize, draw=none, fill=none}]\n")
+          "xtick={1,2,3,4,5,6}, enlarge x limits=0.06, enlarge y limits=false, ymin=0, ymax=0.85, ",
+          "ytick={0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8}, yticklabels={0,,0{,}2,,0{,}4,,0{,}6,,0{,}8}, ",
+          # La leyenda va sobre el eje, en una fila: adentro chocaba con el recuadro o con la curva de partida.
+          "legend style={at={(0.5,1.02)}, anchor=south, font=\\scriptsize, draw=none, fill=none, legend columns=3, ",
+          "column sep=4pt}, legend image post style={xscale=0.6}]\n")
     curva(io, "C0:", k, d.carga_inicial ./ d.escala; ancho = 1.0, extra = ", mark=none")
-    print(io, "\\addlegendentry{punto de partida}\n")
+    print(io, "\\addlegendentry{partida}\n")
     curva_marcada(io, "C1--", k, d.carga_descenso ./ d.escala; ancho = 1.0, marca = "o", tam = 2.0)
-    print(io, "\\addlegendentry{descenso proyectado}\n")
+    print(io, "\\addlegendentry{descenso}\n")
     curva_marcada(io, "k-", k, d.carga_cerrada ./ d.escala; ancho = 1.4, marca = "*", tam = 1.4)
-    print(io, "\\addlegendentry{óptimo cerrado}\n")
+    print(io, "\\addlegendentry{cerrado}\n")
     print(io, "\\end{axis}\n")
     # El recuadro muestra el error de seguimiento por etapa, que el gráfico grande no deja ver porque las
-    # dos cargas se superponen. Va subido y con fondo blanco en los rótulos para que la curva punteada no
-    # pase por encima de ellos.
-    print(io, "\\begin{axis}[at={(programa.south east)}, anchor=south east, xshift=-6pt, yshift=17pt, ",
+    # dos cargas se superponen. Va arriba a la izquierda, en el hueco sobre las curvas: abajo tapaba la de
+    # partida.
+    print(io, "\\begin{axis}[at={(programa.north west)}, anchor=north west, xshift=33pt, yshift=-5pt, ",
           EJE_CHICO, ", width=", s.wr, "pt, height=", s.hr,
           "pt, ylabel={\$|\\Lambda_k-\\Lambda^\\ast_k|\$}, ",
           "ylabel style={yshift=-2pt, fill=white, inner sep=1pt}, ",
@@ -375,28 +383,25 @@ function panel_dano_at2(io, d)
           EJE, ", width=", s.w, "pt, height=", s.h, "pt, xlabel={\$x/L\$}, ylabel={daño \$\\alpha\$}, ",
           "xtick={0,0.25,0.5,0.75,1}, xticklabels={0,,0{,}5,,1}, enlarge x limits=0.03, ",
           "ytick={0,0.05,0.1,0.15,0.2}, yticklabels={0,0{,}05,0{,}10,0{,}15,0{,}20}, ",
-          "enlarge y limits=false, ymin=0, ymax=0.245, ",
-          "legend style={at={(0.03,0.97)}, anchor=north west, font=\\scriptsize, draw=none, fill=none}]\n")
+          "enlarge y limits=false, ymin=0, ymax=0.30, ",
+          "legend style={at={(0.02,0.98)}, anchor=north west, font=\\scriptsize, draw=none, fill=none, ",
+          "legend columns=3, column sep=3pt}, legend image post style={xscale=0.6}]\n")
     x = d.x ./ d.p.L
     for k in eachindex(d.alphas)
         curva(io, TRAZOS_AT2[k], x, d.alphas[k]; ancho = ANCHOS_AT2[k])
     end
-    print(io, "\\addlegendentry{\$k=1\$}\n")
-    for _ in 2:(length(d.alphas) - 1)
-        print(io, "\\addlegendentry{}\n")
+    for k in eachindex(d.alphas)
+        print(io, "\\addlegendentry{\$k=", k, "\$}\n")
     end
-    print(io, "\\addlegendentry{\$k=", length(d.alphas), "\$}\n")
     # La flecha del tiempo, sobre el centro de la barra: el daño solo puede crecer.
     a1, aK = d.alphas[1], d.alphas[end]
     c = length(a1) ÷ 2 + 1
     print(io, "\\draw[gris40, ->, line width=0.7pt] (axis cs:0.5,", @sprintf("%.4f", a1[c] + 0.012),
           ") -- (axis cs:0.5,", @sprintf("%.4f", aK[c] - 0.012), ");\n")
-    print(io, "\\node[anchor=west, font=\\scriptsize, text=gris30, inner sep=1pt] at (axis cs:0.52,",
-          @sprintf("%.4f", (a1[c] + aK[c]) / 2), ") {irreversible};\n")
-    # Arriba a la derecha: la campana de α cae a cero en x = L, así que esa esquina queda libre en
+    # A la derecha, bajo la leyenda: la campana de α cae a cero en x = L, así que esa zona queda libre en
     # todas las etapas. Abajo a la derecha, que es donde iría por costumbre, pisa las primeras.
     print(io, "\\node[anchor=north east, align=right, font=\\scriptsize, inner sep=1pt] ",
-          "at (rel axis cs:0.985,0.98) {defecto de \$G_c\$:\\\\\n",
+          "at (rel axis cs:0.985,0.80) {defecto de \$G_c\$:\\\\\n",
           "\$-$(round(Int, 100 * d.p.defecto))\$\\,\\% en \$x/L=0{,}5\$,\\\\\n",
           "ancho \$", dec(d.p.ancho / d.p.L, 2), "\\,L\$};\n")
     print(io, "\\end{axis}\n")
@@ -443,8 +448,9 @@ rotulo_objetivo(ℓd) = "extra x ticks={$ℓd}, extra x tick labels={\$\\ell_d\$
 function panel_libre_obj1(io, d)
     print(io, "\\nextgroupplot[xlabel={largo \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
           "legend style={at={(0.97,0.97)}, anchor=north east, font=\\scriptsize, draw=none, ",
-          "fill=white, fill opacity=0.85, text opacity=1}, ",
-          "title={\\scriptsize sin inyectar, \$U\\equiv0\$}]\n")
+          "fill=white}, ",
+          # El eje llega hasta pasado ℓ_d, para que se vea que ninguna trayectoria lo alcanza.
+          "title={\\scriptsize sin inyectar, \$U\\equiv0\$}, xmax=", round(d.p.ℓd + 0.03; digits = 2), "]\n")
     for (k, c) in enumerate(d.libres)
         curva(io, TRAZOS_OBJ1[k], c.ℓ, c.P; ancho = ANCHOS_OBJ1[k])
         print(io, "\\addlegendentry{\$P_0=", dec(c.P0, 2), "\$: \$\\ell_\\infty=", dec(c.ell_inf, 3), "\$}\n")
@@ -462,7 +468,7 @@ rot_caudal(U) = U == round(U) ? string(round(Int, U)) : dec(U, 1)
 function panel_forzada_obj1(io, d)
     print(io, "\\nextgroupplot[xlabel={largo \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
           "legend style={at={(0.97,0.03)}, anchor=south east, font=\\scriptsize, draw=none, ",
-          "fill=white, fill opacity=0.85, text opacity=1}, ",
+          "fill=white}, ",
           "title={\\scriptsize \$U\$ constante, hasta \$\\tau=T\$}]\n")
     for (k, c) in enumerate(d.forzadas)
         curva(io, TRAZOS_OBJ1[k], c.ℓ, c.P; ancho = ANCHOS_OBJ1[k])

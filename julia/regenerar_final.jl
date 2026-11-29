@@ -58,7 +58,7 @@ println("escrito: ", joinpath("final", "resultados", "cruce_lyapunov_atribucion.
 FIGS = joinpath(RAIZ, "final", "figuras")
 # Las tres figuras que en el avance eran de avance/reporte/figuras (comparación, cota activa y
 # retroalimentación), ahora con el caso base n = 40.
-escribir_figuras(datos_figuras(f3, f4, o4), FIGS);
+escribir_figuras(datos_figuras(f3, f4, o4), FIGS; final = true);
 # La figura del objetivo 1 no sale de un json (el del objetivo 1 es del avance, congelado) sino de la
 # derivación y del integrador, así que sus cifras las escribe el generador y no hay macro que las publique.
 escribir_figura_obj1(datos_figura_obj1(), FIGS);

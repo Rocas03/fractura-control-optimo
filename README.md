@@ -17,7 +17,7 @@ Cristóbal Castellanos y Esteban Ibarra.
 - [Hoja de formulación](entrega/hoja-formulacion.pdf), la que se entrega en la presentación: en una página el
   modelo KGD (estados, control, parámetros, dinámica y problema, con su dibujo) y en la otra el modelo
   phase-field AT2.
-- [Informe final](entrega/informe-final.pdf), 15 páginas: el modelo, las demostraciones, todas las cifras y lo
+- [Informe final](entrega/informe-final.pdf), 14 páginas: el modelo, las demostraciones, todas las cifras y lo
   que queda abierto.
 - [Notebook del avance](notebook/fractura.ipynb), que GitHub muestra con sus salidas y figuras. Es el de la entrega de
   avance (objetivos 1, 3 y 4, 280 pruebas); las 753 pruebas y el resto de los objetivos están en `julia/`.

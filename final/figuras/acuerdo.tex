@@ -2,7 +2,7 @@
 \definecolor{C0}{HTML}{1F77B4}\definecolor{C1}{HTML}{FF7F0E}\definecolor{C2}{HTML}{2CA02C}%
 \definecolor{rojo}{HTML}{D62728}\definecolor{gris40}{gray}{0.4}\definecolor{gris30}{gray}{0.3}%
 \begin{tikzpicture}
-\begin{axis}[name=principal, scale only axis, axis line style={line width=0.8pt}, tick style={black, line width=0.8pt}, tick align=outside, major tick length=3.5pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.8pt}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}, width=219.4pt, height=96.0pt, ylabel={caudal $U$}, xlabel={}, xticklabels={}, xmin=0, xmax=2.0, legend pos=south west]
+\begin{axis}[name=principal, scale only axis, axis line style={line width=0.8pt}, tick style={black, line width=0.8pt}, tick align=outside, major tick length=3.5pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.8pt}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}, width=219.4pt, height=96.0pt, ylabel={caudal $U$}, xlabel={}, xticklabels={}, xmin=0, xmax=2.0, legend style={at={(0.01,0.98)}, anchor=north west}, legend image post style={xscale=0.6}]
 \addplot[black, solid, line width=1.8pt, no marks] table[row sep=\\] {x y\\
 0 0.261589\\
 0.0025 0.263531\\
@@ -806,7 +806,7 @@
 1.9975 0.0421129\\
 2 1.05887e-13\\
 };
-\addlegendentry{disparo múltiple: PMP, $M=20$}
+\addlegendentry{disparo múltiple, $M=20$}
 \addplot[C0, dashed, line width=1.0pt, no marks, const plot] table[row sep=\\] {x y\\
 0 0.265577\\
 0.01 0.273372\\
@@ -1010,7 +1010,7 @@
 1.99 0.0847768\\
 2 0.0847768\\
 };
-\addlegendentry{directo: Ipopt, $N=200$}
+\addlegendentry{directo, $N=200$}
 \addplot[C2, dotted, line width=1.0pt, no marks, const plot] table[row sep=\\] {x y\\
 0 0.275\\
 0.005 0.275\\
@@ -1413,9 +1413,9 @@
 1.99 0.0875\\
 1.995 0.0375\\
 };
-\addlegendentry{HJB: malla $321^2\times80$, lazo cerrado}
+\addlegendentry{HJB, malla $321^2\times80$}
 \end{axis}
-\begin{axis}[at={(principal.south west)}, anchor=north west, yshift=-6pt, scale only axis, axis line style={line width=0.6pt}, tick style={black, line width=0.6pt}, tick align=outside, major tick length=2pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.6pt}, label style={font=\tiny}, tick label style={font=\tiny}, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, axis background/.style={fill=white}, ymode=log, width=219.4pt, height=34.0pt, ylabel={$|\Delta U|$}, xlabel={$\tau$}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, xmin=0, xmax=2.0, enlarge x limits=0.05]
+\begin{axis}[at={(principal.south west)}, anchor=north west, yshift=-6pt, scale only axis, axis line style={line width=0.6pt}, tick style={black, line width=0.6pt}, tick align=outside, major tick length=2pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.6pt}, label style={font=\tiny}, tick label style={font=\tiny}, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, axis background/.style={fill=white}, ymode=log, width=219.4pt, height=34.0pt, ylabel={$|\Delta U|$}, xlabel={$\tau$}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, xmin=0, xmax=2.0, enlarge x limits=0.05, ytick={1e-15,1e-10,1e-5,1}]
 \addplot[C0, dashed, line width=0.8pt, no marks] table[row sep=\\] {x y\\
 0.005 0.000102397\\
 0.015 0.000102632\\

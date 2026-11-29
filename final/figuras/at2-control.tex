@@ -2,7 +2,7 @@
 \definecolor{C0}{HTML}{1F77B4}\definecolor{C1}{HTML}{FF7F0E}\definecolor{C2}{HTML}{2CA02C}%
 \definecolor{rojo}{HTML}{D62728}\definecolor{gris40}{gray}{0.4}\definecolor{gris30}{gray}{0.3}%
 \begin{tikzpicture}
-\begin{axis}[name=programa, scale only axis, axis line style={line width=0.8pt}, tick style={black, line width=0.8pt}, tick align=outside, major tick length=3.5pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.8pt}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}, width=148.0pt, height=122.0pt, xlabel={etapa $k$}, ylabel={carga $d_k/(\varepsilon_c L)$}, xtick={1,2,3,4,5,6}, enlarge x limits=0.06, enlarge y limits=false, ymin=0, ymax=0.62, ytick={0,0.1,0.2,0.3,0.4,0.5,0.6}, yticklabels={0,,0{,}2,,0{,}4,,0{,}6}, legend style={at={(0.03,0.97)}, anchor=north west, font=\scriptsize, draw=none, fill=none}]
+\begin{axis}[name=programa, scale only axis, axis line style={line width=0.8pt}, tick style={black, line width=0.8pt}, tick align=outside, major tick length=3.5pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.8pt}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}, width=148.0pt, height=122.0pt, xlabel={etapa $k$}, ylabel={carga $d_k/(\varepsilon_c L)$}, xtick={1,2,3,4,5,6}, enlarge x limits=0.06, enlarge y limits=false, ymin=0, ymax=0.85, ytick={0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8}, yticklabels={0,,0{,}2,,0{,}4,,0{,}6,,0{,}8}, legend style={at={(0.5,1.02)}, anchor=south, font=\scriptsize, draw=none, fill=none, legend columns=3, column sep=4pt}, legend image post style={xscale=0.6}]
 \addplot[C0, dotted, line width=1.0pt, no marks, mark=none] table[row sep=\\] {x y\\
 1 0.047618\\
 2 0.095236\\
@@ -11,7 +11,7 @@
 5 0.23809\\
 6 0.285708\\
 };
-\addlegendentry{punto de partida}
+\addlegendentry{partida}
 \addplot[C1, dashed, line width=1.0pt, mark=o, mark size=2.0pt, mark options={solid}] table[row sep=\\] {x y\\
 1 0.188795\\
 2 0.270059\\
@@ -20,7 +20,7 @@
 5 0.432561\\
 6 0.476158\\
 };
-\addlegendentry{descenso proyectado}
+\addlegendentry{descenso}
 \addplot[black, solid, line width=1.4pt, mark=*, mark size=1.4pt, mark options={solid}] table[row sep=\\] {x y\\
 1 0.189798\\
 2 0.26968\\
@@ -29,9 +29,9 @@
 5 0.432581\\
 6 0.47618\\
 };
-\addlegendentry{óptimo cerrado}
+\addlegendentry{cerrado}
 \end{axis}
-\begin{axis}[at={(programa.south east)}, anchor=south east, xshift=-6pt, yshift=17pt, scale only axis, axis line style={line width=0.6pt}, tick style={black, line width=0.6pt}, tick align=outside, major tick length=2pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.6pt}, label style={font=\tiny}, tick label style={font=\tiny}, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, axis background/.style={fill=white}, ymode=log, width=66.0pt, height=40.0pt, ylabel={$|\Lambda_k-\Lambda^\ast_k|$}, ylabel style={yshift=-2pt, fill=white, inner sep=1pt}, tick label style={font=\tiny, fill=white, inner sep=1pt}, xtick={1,3,6}, enlarge x limits=0.08, ymin=1e-16, ymax=1e-2, ytick={1e-14,1e-8,1e-4}]
+\begin{axis}[at={(programa.north west)}, anchor=north west, xshift=33pt, yshift=-5pt, scale only axis, axis line style={line width=0.6pt}, tick style={black, line width=0.6pt}, tick align=outside, major tick length=2pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.6pt}, label style={font=\tiny}, tick label style={font=\tiny}, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, axis background/.style={fill=white}, ymode=log, width=60.0pt, height=40.0pt, ylabel={$|\Lambda_k-\Lambda^\ast_k|$}, ylabel style={yshift=-2pt, fill=white, inner sep=1pt}, tick label style={font=\tiny, fill=white, inner sep=1pt}, xtick={1,3,6}, enlarge x limits=0.08, ymin=1e-16, ymax=1e-2, ytick={1e-14,1e-8,1e-4}]
 \addplot[C1, dashed, line width=0.8pt, no marks] table[row sep=\\] {x y\\
 1 0.000208968\\
 2 0.000110188\\
@@ -49,7 +49,7 @@
 6 6.15757e-14\\
 };
 \end{axis}
-\begin{axis}[at={(programa.south east)}, anchor=south west, xshift=50.0pt, scale only axis, axis line style={line width=0.8pt}, tick style={black, line width=0.8pt}, tick align=outside, major tick length=3.5pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.8pt}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}, width=148.0pt, height=122.0pt, xlabel={$x/L$}, ylabel={daño $\alpha$}, xtick={0,0.25,0.5,0.75,1}, xticklabels={0,,0{,}5,,1}, enlarge x limits=0.03, ytick={0,0.05,0.1,0.15,0.2}, yticklabels={0,0{,}05,0{,}10,0{,}15,0{,}20}, enlarge y limits=false, ymin=0, ymax=0.245, legend style={at={(0.03,0.97)}, anchor=north west, font=\scriptsize, draw=none, fill=none}]
+\begin{axis}[at={(programa.south east)}, anchor=south west, xshift=50.0pt, scale only axis, axis line style={line width=0.8pt}, tick style={black, line width=0.8pt}, tick align=outside, major tick length=3.5pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.8pt}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}, width=148.0pt, height=122.0pt, xlabel={$x/L$}, ylabel={daño $\alpha$}, xtick={0,0.25,0.5,0.75,1}, xticklabels={0,,0{,}5,,1}, enlarge x limits=0.03, ytick={0,0.05,0.1,0.15,0.2}, yticklabels={0,0{,}05,0{,}10,0{,}15,0{,}20}, enlarge y limits=false, ymin=0, ymax=0.30, legend style={at={(0.02,0.98)}, anchor=north west, font=\scriptsize, draw=none, fill=none, legend columns=3, column sep=3pt}, legend image post style={xscale=0.6}]
 \addplot[C0, dotted, line width=0.8pt, no marks] table[row sep=\\] {x y\\
 0 0\\
 0.0166667 0.00224379\\
@@ -429,14 +429,13 @@
 1 0\\
 };
 \addlegendentry{$k=1$}
-\addlegendentry{}
-\addlegendentry{}
-\addlegendentry{}
-\addlegendentry{}
+\addlegendentry{$k=2$}
+\addlegendentry{$k=3$}
+\addlegendentry{$k=4$}
+\addlegendentry{$k=5$}
 \addlegendentry{$k=6$}
 \draw[gris40, ->, line width=0.7pt] (axis cs:0.5,0.0421) -- (axis cs:0.5,0.1760);
-\node[anchor=west, font=\scriptsize, text=gris30, inner sep=1pt] at (axis cs:0.52,0.1091) {irreversible};
-\node[anchor=north east, align=right, font=\scriptsize, inner sep=1pt] at (rel axis cs:0.985,0.98) {defecto de $G_c$:\\
+\node[anchor=north east, align=right, font=\scriptsize, inner sep=1pt] at (rel axis cs:0.985,0.80) {defecto de $G_c$:\\
 $-40$\,\% en $x/L=0{,}5$,\\
 ancho $0{,}10\,L$};
 \end{axis}
