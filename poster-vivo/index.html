@@ -332,9 +332,9 @@ sup{font-size:.75em;line-height:0}
   <h2 class="sec-t" id="t-din">Dinámica</h2>
   <p class="sec-s">La grieta sin control óptimo: sin inyectar y con caudal constante.</p>
   <div id="slots"></div>
-  <section id="sec-lq" aria-labelledby="t-lq"><h2 class="sec-t" id="t-lq">Control LQ</h2><p class="sec-s">Con un error en los datos, ¿cuánto se aleja ℓ(T) de la extremal?</p></section>
+  <section id="sec-lq" aria-labelledby="t-lq"><h2 class="sec-t" id="t-lq">Control LQ</h2><p class="sec-s">Con un error en los datos, ¿cuánto se aleja ℓ(T) del extremal?</p></section>
   <section id="sec-pm" aria-labelledby="t-pm"><h2 class="sec-t" id="t-pm">Pontryagin</h2><p class="sec-s">El extremal contra otros caudales: cuánto sube el costo J.</p></section>
-  <section id="sec-hj" aria-labelledby="t-hj"><h2 class="sec-t" id="t-hj">Hamilton–Jacobi–Bellman</h2><p class="sec-s">El feedback de V contra empujones: cuánto sube el costo J.</p></section>
+  <section id="sec-hj" aria-labelledby="t-hj"><h2 class="sec-t" id="t-hj">Hamilton–Jacobi–Bellman</h2><p class="sec-s">La retroalimentación de V contra empujones: cuánto sube el costo J.</p></section>
   <footer class="pie-proy">Cristóbal Castellanos · Esteban Ibarra · MA4703 Control Óptimo · FCFM, Universidad de Chile · primavera 2026<br>Parámetros sintéticos y adimensionales, sin calibrar con datos reales · <a href="https://github.com/Rocas03/fractura-control-optimo" target="_blank" rel="noopener">código</a></footer>
 </main>
 
@@ -2680,7 +2680,7 @@ function K(tex, disp) {
 const PARS_F = [
   ['n', '\\ge 1', 'exponente de propagación (qué tan brusca es la propagación de la grieta)'],
   ['eta', '\\ge 0', 'coeficiente de filtración'],
-  ['c', '\\ge 0', 'capacidad del pozo relativa a la de la grieta inicial'],
+  ['c', '> 0', 'capacidad del pozo relativa a la de la grieta inicial'],
   ['P0', '\\ge 0', 'presión inicial'],
   ['qmax', '\\ge 0', 'caudal máximo'],
   ['Ld', '\\ge 1', 'semilargo objetivo'],
@@ -3969,7 +3969,7 @@ const hjCv = [], hjCaja = [];
     '<div><dt>V(0, x<sub>0</sub>)</dt><dd id="hj-st-V">—</dd></div>' +
     '<div><dt>J*</dt><dd id="hj-st-J">—</dd></div>' +
     '<div><dt>V(0, x<sub>0</sub>) − J*</dt><dd id="hj-st-d">—</dd></div>' +
-    '<div><dt>J con el feedback</dt><dd id="hj-st-lc">—</dd></div>' +
+    '<div><dt>J con la retroalimentación</dt><dd id="hj-st-lc">—</dd></div>' +
     '<div><dt>u*(0, x<sub>0</sub>)</dt><dd id="hj-st-u">—</dd></div>' +
     '<div><dt>U*(0)</dt><dd id="hj-st-U0">—</dd></div>' +
     '</dl></div>');
@@ -3992,10 +3992,10 @@ function renderHJ() {
   const ref = ok ? R.opt.J : R.lc && R.lc.ok ? R.lc.J : NaN;
   const dj = r => (r && r.ok && isFinite(ref) ? fdj(r.J / ref - 1) : '—');
   let h = ok ? leyPMHTML(NEGRO, 'extremal (' + comoOpt(R.opt) + ')', null) : '';
-  h += leyPMHTML(HJ_LC, 'feedback de HJB' + (ok && R.lc && R.lc.ok ? ' (J ' + dj(R.lc) + ')' : ''), 'tog', 'c', !S.hj.fl, false);
+  h += leyPMHTML(HJ_LC, 'retroalimentación de HJB' + (ok && R.lc && R.lc.ok ? ' (J ' + dj(R.lc) + ')' : ''), 'tog', 'c', !S.hj.fl, false);
   for (const c of S.hj.ex) {
     const r = R.ex.get(c.t + '|' + c.v);
-    h += leyPMHTML(hjLlena(c.e), etqHJ(c) + (r ? ' (J: feedback ' + dj(r.hj) + (r.ab ? ' · sin corregir ' + dj(r.ab) : '') + ')' : ''), 'edit', c.id, false, S.hj.edit === c.id);
+    h += leyPMHTML(hjLlena(c.e), etqHJ(c) + (r ? ' (J: retroalimentación ' + dj(r.hj) + (r.ab ? ' · sin corregir ' + dj(r.ab) : '') + ')' : ''), 'edit', c.id, false, S.hj.edit === c.id);
   }
   if (S.hj.ex.length && ok) h += leyPMHTML({ color: '#555555', dash: [6, 4], w: 2, cap: 'butt' }, 'rayas: U* del extremal sin corregir', null);
   if (S.hj.ex.length < MAXHJ) h += '<button class="pm-le pm-mas" data-act="add" data-id="g">＋ empujón ΔP</button><button class="pm-le pm-mas" data-act="add" data-id="e">＋ error en η</button>';
@@ -4189,8 +4189,8 @@ function pintarMapaHJ() {
   ctx.fillStyle = '#1b1b1a'; ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'right'; ctx.fillText(fc(im.lo), bx - 4, by + 9);
   ctx.textAlign = 'left'; ctx.fillText(fc(im.hi), bx + bw + 4, by + 9);
-  ctx.fillText(S.hj.mapa === 'V' ? 'función valor V' : 'feedback u*', g.ml, by + 9);
-  cv.setAttribute('aria-label', (S.hj.mapa === 'V' ? 'Función valor V' : 'Feedback u*') + ' en el plano semilargo–presión, corte en τ = ' + f(tau, 2));
+  ctx.fillText(S.hj.mapa === 'V' ? 'función valor V' : 'retroalimentación u*', g.ml, by + 9);
+  cv.setAttribute('aria-label', (S.hj.mapa === 'V' ? 'Función valor V' : 'Retroalimentación u*') + ' en el plano semilargo–presión, corte en τ = ' + f(tau, 2));
 }
 function pintarHJ() {
   const R = HJ;
