@@ -17,7 +17,7 @@ Cristóbal Castellanos y Esteban Ibarra.
 - [Hoja de formulación](entrega/hoja-formulacion.pdf), la que se entrega en la presentación: en una página el
   modelo KGD (estados, control, parámetros, dinámica y problema, con su dibujo) y en la otra el modelo
   phase-field AT2.
-- [Informe final](entrega/informe-final.pdf), 14 páginas: el modelo, las demostraciones, todas las cifras y lo
+- [Informe final](entrega/informe-final.pdf), 15 páginas: el modelo, las demostraciones, todas las cifras y lo
   que queda abierto.
 - [Notebook del avance](notebook/fractura.ipynb), que GitHub muestra con sus salidas y figuras. Es el de la entrega de
   avance (objetivos 1, 3 y 4, 280 pruebas); las 753 pruebas y el resto de los objetivos están en `julia/`.
@@ -111,7 +111,7 @@ en el repositorio, como tampoco `docs/`, las notas de trabajo que cita el inform
 
 ## Referencias
 
-Son las del informe final. El póster cita [1], [2], [5], [7] y [8].
+Son las 13 del informe final, con su misma numeración.
 
 1. B. K. Atkinson. Subcritical crack growth in geological materials. *Journal of Geophysical Research: Solid
    Earth* 89(B6):4077–4114, 1984. [doi:10.1029/JB089iB06p04077](https://doi.org/10.1029/JB089iB06p04077)
@@ -137,6 +137,20 @@ Son las del informe final. El póster cita [1], [2], [5], [7] y [8].
 9. Y. Navidtehrani, C. Betegón, J. Vallejos, E. Martínez-Pañeda. A phase field model for hydraulic fracture:
    Drucker–Prager driving force and a hybrid coupling strategy. *Computer Methods in Applied Mechanics and
    Engineering* 444:118155, 2025. [doi:10.1016/j.cma.2025.118155](https://doi.org/10.1016/j.cma.2025.118155)
+10. Y. Nara, N. Hiroyoshi, T. Yoneda, K. Kaneko. Effects of relative humidity and temperature on subcritical crack
+    growth in igneous rock. *International Journal of Rock Mechanics and Mining Sciences* 47(4):640–646, 2010.
+    [doi:10.1016/j.ijrmms.2010.04.009](https://doi.org/10.1016/j.ijrmms.2010.04.009)
+11. R. Zepeda, G. Krstulovic. Fracture model for rockburst mitigation based on the strain energy concept. En
+    W. Joughin (ed.), *Deep Mining 2019: Proceedings of the Ninth International Conference on Deep and High Stress
+    Mining*, The Southern African Institute of Mining and Metallurgy, Johannesburg, 2019, pp. 245–252.
+    [doi:10.36487/ACG_rep/1952_19_Zepeda](https://doi.org/10.36487/ACG_rep/1952_19_Zepeda)
+12. C. Mejia, E. Azad, D. Roehl, J. A. Vallejos, E. Rojas. Stress shadowing effects during hydraulic fracturing in
+    block caving operations. En Y. Potvin (ed.), *Caving 2022: Proceedings of the Fifth International Conference on
+    Block and Sublevel Caving*, Australian Centre for Geomechanics, Perth, 2022, pp. 1211–1226.
+    [doi:10.36487/ACG_repo/2205_84](https://doi.org/10.36487/ACG_repo/2205_84)
+13. A. Wächter, L. T. Biegler. On the implementation of an interior-point filter line-search algorithm for
+    large-scale nonlinear programming. *Mathematical Programming* 106(1):25–57, 2006.
+    [doi:10.1007/s10107-004-0559-y](https://doi.org/10.1007/s10107-004-0559-y)
 
 ## Licencia
 
