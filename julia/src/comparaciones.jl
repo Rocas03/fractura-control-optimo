@@ -1,7 +1,7 @@
 # Controles simples contra los que se compara el extremal: constantes, rampas y una constante con el mismo volumen.
 const N_RAMPA = 200
 
-# Costo y largo final con caudal constante, y el Dict común de resultados.
+# Costo y semilongitud final con caudal constante, y el Dict común de resultados.
 Jconst(U, p) = avance([U], p)[1]
 ℓTconst(U, p) = avance([U], p)[2][end].u[end][1]
 info(q, J; extra...) = Dict{String, Any}("J" => J, "U_min" => minimum(q), "U_max" => maximum(q),

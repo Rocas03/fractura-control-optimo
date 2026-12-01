@@ -20,15 +20,16 @@ Método directo, Pontryagin y HJB:
 
 Un archivo por objetivo del proyecto:
 
-- `objetivo1.jl`: dinámica sin control y con caudal constante (C1 del póster).
-- `objetivo2.jl`: linealización, gramianos, observabilidad midiendo solo la presión y LQ de seguimiento (C2).
-- `objetivo3.jl`: Pontryagin contra el método directo y contra controles simples (C3).
-- `objetivo4.jl`: HJB, retroalimentación y lazo cerrado (C4).
-- `acuerdo.jl`: el directo, el disparo y HJB en una misma tabla de convergencia (C4).
+- `objetivo1.jl`: dinámica sin control y con caudal constante.
+- `objetivo2.jl`: linealización, gramianos, observabilidad midiendo solo la presión y LQ de seguimiento.
+- `objetivo3.jl`: Pontryagin contra el método directo y contra controles simples.
+- `objetivo4.jl`: HJB, retroalimentación y lazo cerrado.
+- `dos_ramas.jl`: los dos extremales que coexisten con otros parámetros y la rama que elige HJB (§5.5 del informe).
+- `acuerdo.jl`: el directo, el disparo y HJB en una misma tabla de convergencia.
 - `at2.jl`, `at2_adjunto.jl`, `objetivo5.jl`: el modelo de daño AT2 en 1D, su adjunto discreto y el control del
-  programa de carga (C5).
+  programa de carga.
 - `sensibilidad.jl`, `fisher.jl`, `diseno.jl`: sensibilidades de la presión, matriz de Fisher y frontera entre
-  costo de control e información (bloque «Diseño de Fisher»).
+  costo de control e información (§7 del informe).
 
 Verificación y salidas:
 
@@ -46,6 +47,8 @@ Se corren desde la raíz del repositorio, con Julia 1.11.4 (ver el README princi
   figuras y curvas del reporte y del video de avance, en `../avance/reporte/` y `../avance/video/`.
 - `regenerar_final.jl`: resultados y figuras de la entrega final (objetivos 2 y 5, acuerdo de métodos y
   diseño de Fisher); incluye `cruce_atribucion.jl`.
+- `regenerar_ramas.jl`, `hjb_641.jl`, `calibracion_teniente.jl`: corridas aparte que escriben `dos_ramas.json` (y
+  `cifras-ramas.tex`), `hjb_641.json` y `calibracion_teniente.json` en `../final/resultados/`.
 - `nominal_directo_vs_disparo.jl`: linealiza el objetivo 2 en las dos nominales, el óptimo del directo y el
   extremal del disparo, y compara gramianos y factores del LQ (coinciden hasta la quinta cifra).
 - `bin/jl`: envoltorio que llama al binario de Julia 1.11.4 en la ruta donde lo instala `juliaup` en un Mac

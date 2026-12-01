@@ -1,10 +1,10 @@
 #!/bin/sh
 # Regenera la ENTREGA FINAL: los json de final/resultados/, las figuras de final/figuras/, y
 # comprueba que cada figura compile SOLA. Uso, desde cualquier carpeta: sh final/regenerar.sh
-# `avance/` está entregado (26-oct) y no se toca: lo regenera avance/regenerar.sh, y que siga dando
-# los mismos bytes es el control de que no rompimos lo entregado.
-# Julia NO se busca en el PATH: el envoltorio julia/bin/jl fija 1.11.4 (el PATH trae 1.13, que al
-# resolver el Manifest sale a la red y el sandbox la corta).
+# `avance/` es la entrega de avance y no se toca; lo regenera julia/regenerar.jl, que se corre desde el
+# commit 7bc8770 (ver su encabezado).
+# Julia no se busca en el PATH: el envoltorio julia/bin/jl fija 1.11.4, porque con otra versión Pkg
+# intenta resolver el Manifest y sale a la red.
 set -eu
 cd "$(dirname "$0")/.."
 

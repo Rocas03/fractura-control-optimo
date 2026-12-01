@@ -1,10 +1,7 @@
-# julia/src/dos_ramas.jl
-# Dos extremales que compiten (§5.5 del informe final). En la familia n=5, η=1, T=4, ℓd=1,5, wq=0,05 (el
-# resto como el caso base) Pontryagin tiene dos extremales: la rama temprana (inyectar al inicio y cortar) y
-# la tardía (esperar y pulsar al final). Cuál es la global depende de la presión inicial P0, y el óptimo salta
-# de una a otra. Cada rama se calcula dos veces: el método directo arrancado tibio desde un pulso temprano o
-# uno tardío, y el disparo desde el adjunto que deja ese directo. HJB, que no depende del arranque, decide.
-# El caso base del informe no cambia: esta familia usa `con(Par(); …)`.
+# Dos extremales que compiten (§5.5 del informe final). En la familia n=5, η=1, T=4, ℓd=1,5, wq=0,05 hay una
+# rama temprana (inyectar al inicio y cortar) y una tardía (esperar y pulsar al final); la global depende de P0.
+# Cada rama se calcula con el directo arrancado desde un pulso temprano o tardío y con el disparo desde su adjunto;
+# HJB, que no depende del arranque, decide. El caso base no cambia: la familia usa `con(Par(); …)`.
 
 const P0S_RAMAS = (0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8)
 const N_RAMAS = 400
@@ -174,8 +171,7 @@ function figura_dos_ramas(io, d)
     print(io, "\\addlegendentry{tardía}\n")
     print(io, "\\draw[gris40, dotted, line width=0.8pt] ({rel axis cs:0,0} |- {axis cs:0,", d.qmax,
           "}) -- ({rel axis cs:1,0} |- {axis cs:0,", d.qmax, "});\n")
-    # Bajo la línea, en τ = 3T/8: entre el corte de la rama temprana y la subida de la tardía no pasa ninguna curva,
-    # y sobre la línea el rótulo chocaba con el borde del eje a tamaño de póster (28-nov).
+    # El rótulo va bajo la línea, en τ = 3T/8, donde no pasa ninguna curva.
     print(io, "\\node[anchor=north, yshift=-2pt, font=\\scriptsize, text=gris30] at (axis cs:",
           3d.T / 8, ",", d.qmax, ") {\$q_{\\max}\$};\n")
     print(io, "\\end{axis}\n\\end{tikzpicture}%\n")

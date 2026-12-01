@@ -1,13 +1,10 @@
-# Objetivo 5 (C5): control óptimo del programa de carga en el modelo de daño AT2, con sus criterios y las
-# cifras que van al póster y al informe. Es el análogo en EDP de Pontryagin en el modelo reducido: un
-# gradiente verificado contra diferencias finitas, un programa óptimo que coincide con uno cerrado y el
-# punto donde la aplicación carga → estado no es diferenciable, medido como un quiebre.
-# `criterios` son las condiciones que tienen que cumplirse; `lectura` es lo que se lee del resultado, que
-# puede salir para cualquier lado sin que falle nada.
-# Hay dos barras: la de control (defecto al centro, α = 0 en los extremos), donde el daño se localiza y
-# α(x, t) tiene forma, y la homogénea, la única con solución cerrada, que sirve de control del forward.
+# Objetivo 5: control óptimo del programa de carga en el modelo de daño AT2, con sus criterios y las cifras del
+# informe: gradiente adjunto contra diferencias finitas, programa óptimo contra uno cerrado y el quiebre donde la
+# aplicación carga → estado no es diferenciable. `criterios` deben cumplirse; `lectura` es lo que se lee del resultado.
+# Hay dos barras: la de control (defecto al centro, α = 0 en los extremos) y la homogénea, la única con solución
+# cerrada, que sirve de control del forward.
 
-# Los experimentos, fijados acá y no dentro de las funciones.
+# Los experimentos.
 
 const P_AT2_CONTROL = ParAT2(; L = 1.0, ℓ = 0.25, N = 60, defecto = 0.4, ancho = 0.1, fija_borde = true)
 const BLANCOS_AT2 = collect(range(0.02, 0.12; length = 6))          # ∫α dx pedido, etapa por etapa
@@ -110,10 +107,9 @@ function gradiente_contra_fd_at2()
                  error = abs(dot(rs.grad, dir) - fd) / max(1.0, abs(fd))))
 end
 
-# El quiebre: en una etapa que repite la carga anterior, α queda en la cota de irreversibilidad con
-# multiplicador cero, y las derivadas laterales del costo respecto de esa carga difieren en un factor que
-# no se mueve al bajar τ cien veces. No es error de truncamiento: ahí la aplicación carga → estado no es
-# diferenciable, el adjunto da la derivada de la rama y el principio del máximo clásico no está disponible.
+# El quiebre: en una etapa que repite la carga anterior, α queda en la cota de irreversibilidad con multiplicador
+# cero, y las derivadas laterales del costo respecto de esa carga difieren en un factor que no cambia al bajar τ
+# cien veces. Ahí la aplicación carga → estado no es diferenciable y el adjunto da la derivada de la rama.
 function quiebre_at2()
     p = P_QUIEBRE_AT2
     εc = eps_c(p)
@@ -138,8 +134,7 @@ function quiebre_at2()
     r2 = gradiente_at2(limpia, p; objetivo = obj, omega = om)
     τ = 1e-6 * εc * p.L
     fd2 = (costo(limpia .+ τ .* e4) - costo(limpia .- τ .* e4)) / (2τ)
-    # Separación del adjunto a cada lateral: a diferencia de la distancia al promedio, no depende de cómo el
-    # redondeo desempata el conjunto activo.
+    # Separación del adjunto a cada lateral; no depende de cómo el redondeo desempata el conjunto activo.
     sep = min(abs(r.grad[4] / taus[end]["derecha"]), abs(taus[end]["izquierda"] / r.grad[4]))
     (taus = taus, razones = razones, adjunto = r.grad[4], congelados = r.congelados,
      deriva_de_la_razon = maximum(razones) / minimum(razones) - 1,
@@ -228,8 +223,7 @@ function objetivo5_at2()
         "las_derivadas_laterales_difieren_mas_de_3x" => minimum(qb.razones) > 3,
         "la_razon_de_las_laterales_no_se_mueve_1pct_al_bajar_tau_100x" =>
             qb.deriva_de_la_razon < 0.01,
-        # El adjunto tiene que quedar separado de las dos laterales por al menos un 25 %; compararlo con el
-        # promedio de las laterales era frágil frente al redondeo.
+        # El adjunto tiene que quedar separado de las dos laterales por al menos un 25 %.
         "el_adjunto_no_es_ninguna_de_las_dos_laterales" => qb.separacion_laterales > 1.25,
         "donde_el_conjunto_activo_no_cambia_el_mismo_codigo_concuerda" =>
             qb.control_limpio.error < 1e-5 && all(==(0), qb.control_limpio.congelados),
@@ -274,8 +268,7 @@ function objetivo5_at2()
         "kkt_misma_barra_tres_etapas" => kkt[string(3)],
         "kkt_misma_barra_cinco_etapas" => kkt[string(5)],
         "kkt_misma_barra_diez_etapas" => kkt[string(10)],
-        # Ojo: este es el máximo sobre las cuatro mallas de la rampa de 30 etapas hasta 1,3 ε_c, con otra
-        # barra y otra carga final que las de arriba.
+        # Máximo sobre las cuatro mallas de la rampa de 30 etapas hasta 1,3 ε_c, con otra barra y otra carga final que las de arriba.
         "kkt_de_la_rampa_de_30_etapas_peor_malla" => ml.kkt,
         "distancia_del_descenso_al_programa_cerrado_pct_con_defecto" => ct.distancia_al_cerrado_pct,
         "distancia_del_descenso_al_programa_cerrado_pct_homogenea" => hg.distancia_al_cerrado_pct,

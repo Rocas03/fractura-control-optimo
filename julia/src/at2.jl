@@ -1,13 +1,7 @@
-# Modelo de daño por gradiente AT2 en una barra 1D (C5), el modelo de EDP al que se traslada el control.
-# La energía es E(u, α) = ∫ ½ (1-α)² E u'² dx + (G_c/2) ∫ (α²/ℓ + ℓ α'²) dx, con w(α) = α², sin umbral
-# y con la normalización de Pham–Marigo (c_w = 2).
-# En 1D sin carga de volumen la tensión es constante en la barra, así que el paso en u sale en forma cerrada.
-# AT2 es cuadrático en α, así que el paso en α es un problema cuadrático convexo con cotas; la
-# irreversibilidad entra como cota inferior, α mayor o igual que en la etapa de carga anterior.
-# Como control sirve la rama homogénea: con cotas naturales, α uniforme es punto estacionario exacto del
-# problema discreto, con α(ε) = ε²/(ε² + ε_c²), σ(ε) = E ε (1-α)² y ε_c² = G_c/(E ℓ).
-# Para que el daño se localice hay que romper la simetría: `defecto` baja G_c con una gaussiana de ancho
-# fijo, que no se encoge al refinar la malla.
+# Modelo de daño por gradiente AT2 en una barra 1D, el modelo de EDP al que se traslada el control.
+# La energía es E(u, α) = ∫ ½ (1-α)² E u'² dx + (G_c/2) ∫ (α²/ℓ + ℓ α'²) dx, con w(α) = α² (c_w = 2).
+# El paso en u sale en forma cerrada; el paso en α es un problema cuadrático convexo con cotas, y la
+# irreversibilidad entra como cota inferior. `defecto` baja G_c con una gaussiana de ancho fijo para localizar el daño.
 
 struct ParAT2
     L::Float64        # largo de la barra
@@ -21,10 +15,8 @@ struct ParAT2
     fija_borde::Bool  # α = 0 en los dos nodos extremos
 end
 
-# Sobre `fija_borde`: con cotas naturales el nodo del borde es el más débil de la barra (la mitad de masa
-# disipativa y un solo vecino), y el daño se localiza en el extremo en vez de en el defecto. Fijar α = 0 en
-# los extremos es la condición estándar y la usan las pruebas de localización. La rama homogénea, en
-# cambio, necesita cotas naturales: con α fijo en el borde no hay solución uniforme.
+# Sobre `fija_borde`: con cotas naturales el daño se localiza en el extremo, el nodo más débil, en vez de en el
+# defecto; fijar α = 0 en los extremos lo evita. La rama homogénea necesita cotas naturales.
 
 ParAT2(; L = 1.0, E = 1.0, Gc = 1.0, ℓ = 0.5, N = 60, defecto = 0.0, ancho = 0.15,
         amax = 1 - 1e-6, fija_borde = false) =
@@ -51,7 +43,7 @@ gc_elem(p::ParAT2) = p.defecto == 0 ? fill(p.Gc, p.N) :
 # α en el punto medio de cada elemento, donde se evalúa la degradación elástica.
 alpha_elem(A::AbstractVector) = (A[1:(end - 1)] .+ A[2:end]) ./ 2
 
-# ∫α dx por trapecios: cuánto largo de barra está dañado, que es lo que mide el costo del control.
+# ∫α dx por trapecios: cuánta longitud de barra está dañada, que es lo que mide el costo del control.
 longitud_danada(A::AbstractVector, p::ParAT2) = paso_malla(p) * sum(alpha_elem(A))
 
 # Minimiza en u a α fijo, con u(0) = 0 y u(L) = d. Devuelve σ (constante en la barra), los saltos de u por

@@ -5,9 +5,8 @@
 
 const NS_ACUERDO = (50, 100, 200, 400)
 
-# Tolerancia relativa del acuerdo en J, con la discretización más fina de cada método. Se fijó después de medir
-# las brechas, no antes. Queda dos órdenes bajo la brecha de la mejor constante (6,7 %) y bajo la del nivel
-# grueso de HJB (2,5e-3), así que separa coincidir de solo parecerse.
+# Tolerancia relativa del acuerdo en J, con la discretización más fina de cada método. Queda bajo la brecha de la
+# mejor constante y bajo la del nivel grueso de HJB, así que separa coincidir de solo parecerse.
 const TOL_ACUERDO_J = 5e-4
 
 # U*(t) del extremal del disparo, la referencia de las comparaciones: se evalúan estado y adjunto en t y se
@@ -81,7 +80,7 @@ function acuerdo(p = Par())
         "acuerdo_en_J" => Dict{String, Any}("J_disparo" => Jstar, "J_directo_N$(NS_ACUERDO[end])" => filas_dir[end]["J"],
                                             "J_hjb_lazo_cerrado_fino" => filas_hjb[end]["J_lc"],
                                             "max_diferencia_relativa" => maxrel, "tolerancia" => TOL_ACUERDO_J,
-                                            "tolerancia_fijada_en" => "sesión del 14-nov, después de la sonda de costo; no viene del plan"),
+                                            "tolerancia_fijada_en" => "tolerancia fijada después de medir las brechas"),
         "criterios" => criterios)
 
     tp = range(0.0, p.T, length = 801)

@@ -1,7 +1,5 @@
-# Figuras en pgfplots, escritas desde Julia. Las tres primeras son las del reporte de avance (comparación de
-# controles, cota activa y retroalimentación), con el estilo de las de matplotlib que reemplazan: letra de 7
-# y 8 pt, colores y trazos de matplotlib, grilla al 25 % y coma decimal. Cada figura es un tikzpicture con
-# las coordenadas en línea, y los tamaños de eje (en pt) están calibrados para que midan lo mismo que antes.
+# Figuras en pgfplots, escritas desde Julia. Cada figura es un tikzpicture con las coordenadas en línea, letra
+# de 7 y 8 pt, grilla al 25 % y coma decimal; los tamaños de eje están en pt.
 const FIGURAS = joinpath(RAIZ, "avance", "reporte", "figuras")
 const TAMANOS = (comparacion = (w = 130.9, h = 106.75, sep = 40.0), cota = (w = 168.6, h = 98.8),
                  retro = (w = 219.4, h = 99.5))
@@ -29,7 +27,7 @@ const EJE = raw"scale only axis, axis line style={line width=0.8pt}, tick style=
             raw"tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, " *
             raw"legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, " *
             raw"scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}"
-# Trazos de matplotlib: k- C0-- C1-. C2:
+# Estilos de trazo: continuo negro, azul a rayas, naranja punteado-rayado y verde punteado.
 const TRAZO = Dict("k-" => "black, solid", "C0--" => "C0, dashed", "C1-." => "C1, dashdotted", "C2:" => "C2, dotted",
                    "C0:" => "C0, dotted", "C1--" => "C1, dashed", "C2--" => "C2, dashed",
                    "rojo-" => "rojo, solid")
@@ -43,13 +41,13 @@ function curva(io, trazo, x, y; ancho = 1.2, extra = "")
     print(io, "};\n")
 end
 
-# Comparación de controles (C3): U, ℓ y P del extremal contra las inyecciones simples, en tres paneles.
+# Comparación de controles: U, ℓ y P del extremal contra las inyecciones simples, en tres paneles.
 function figura_comparacion(io, d)
     s = TAMANOS.comparacion
     print(io, COLORES, "\\begin{tikzpicture}\n\\begin{groupplot}[group style={group size=3 by 1, horizontal sep=",
           s.sep, "pt}, ", EJE, ", width=", s.w, "pt, height=", s.h, "pt]\n")
     trazos = ("k-", "C0--", "C1-.", "C2:")
-    for (j, rotulo) in enumerate(("caudal \$U\$", "largo \$\\ell\$", "presión \$P\$"))
+    for (j, rotulo) in enumerate(("caudal \$U\$", "semilongitud \$\\ell\$", "presión \$P\$"))
         print(io, "\\nextgroupplot[ylabel={", rotulo, "}", j == 2 ? ", legend pos=north west" : "", "]\n")
         for (c, trazo) in zip(d, trazos)
             curva(io, trazo, c[2], c[2 + j])
@@ -79,8 +77,7 @@ function figura_cota_activa(io, d)
     print(io, "\\end{axis}\n\\end{tikzpicture}%\n")
 end
 
-# Retroalimentación (C4): U* del PMP contra el lazo cerrado de HJB en tres mallas.
-# En la entrega final la leyenda va sobre el eje, en dos columnas: dentro, la malla gruesa la atravesaba.
+# Retroalimentación: U* del PMP contra el lazo cerrado de HJB en tres mallas. La leyenda va sobre el eje, en dos columnas.
 function figura_retroalimentacion(io, d; leyenda_arriba = false)
     s = TAMANOS.retro
     leyenda = leyenda_arriba ? "legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, column sep=6pt}" :
@@ -111,9 +108,9 @@ function escribir_figuras(d, dir = FIGURAS; final = false)
     end
 end
 
-# Figura del acuerdo entre los tres métodos (C4): los tres controles en un par de ejes y, en un recuadro con
+# Figura del acuerdo entre los tres métodos: los tres controles en un par de ejes y, en un recuadro con
 # ejes propios, las diferencias punto a punto en escala logarítmica. El recuadro va en un panel aparte, debajo y
-# con el mismo eje τ: arriba a la derecha tapaba el arco saturado. Cada curva se distingue por color y por trazo.
+# con el mismo eje τ. Cada curva se distingue por color y por trazo.
 const TAM_ACUERDO = (w = 219.4, h = 96.0, hr = 34.0)
 const EJE_CHICO = raw"scale only axis, axis line style={line width=0.6pt}, tick style={black, line width=0.6pt}, " *
                   raw"tick align=outside, major tick length=2pt, xtick pos=lower, ytick pos=left, grid=major, " *
@@ -162,9 +159,8 @@ function escribir_figura_acuerdo(d, dir)
     archivo
 end
 
-# Figura de la frontera de Fisher, en dos paneles. El izquierdo no grafica log det M sino su consecuencia
-# legible: la cota de Cramér–Rao relativa de cada parámetro contra el costo J, en escala logarítmica, con η
-# en negro grueso. El derecho muestra los controles de los tres γ que cita el texto.
+# Figura de la frontera de Fisher, en dos paneles. El izquierdo grafica la cota de Cramér–Rao relativa de cada
+# parámetro contra el costo J, en escala logarítmica, con η en negro grueso. El derecho muestra los controles de los tres γ que cita el texto.
 # Los puntos donde el gradiente proyectado quedó sobre UMBRAL_ITERADO van aparte, en rojo y hueco: son
 # iterados y no óptimos. Cuáles son, y cuál es el extremo (el último γ), se lee del json.
 const TAM_FRONTERA = (w = 152.0, h = 122.0, sep = 46.0)
@@ -211,9 +207,7 @@ function panel_cotas(io, o)
           "enlarge x limits=0.08, enlarge y limits=false, ",
           @sprintf("ymin=%.4g, ymax=%.4g, ", ymin, ymax), "ytick={", join(marca_texto.(marcas), ","), "}, ",
           "yticklabels={", rotulos, "}, legend style={at={(0.98,0.74)}, anchor=north east, font=\\scriptsize, draw=none, ",
-          # La leyenda va en el hueco de arriba a la derecha y sin fondo: un fondo blanco semitransparente
-          # destiñe las curvas que pasan por detrás, y en otras posiciones las muestras se leían como tramos
-          # de curva.
+          # La leyenda va arriba a la derecha y sin fondo, para no tapar curvas.
           "fill=none, column sep=5pt}, legend columns=2]\n")
     for k in eachindex(pars)
         curva_marcada(io, TRAZOS_PARS[k], J, cota(k); ancho = ANCHOS_PARS[k])
@@ -241,7 +235,7 @@ end
 function panel_controles(io, o)
     p = Par()
     fr = o["frontera"]
-    # Sobre q_max queda aire para la leyenda: un control saturado al comienzo pasaría por detrás de ella.
+    # Sobre q_max queda espacio para la leyenda.
     print(io, "\\nextgroupplot[ylabel={caudal \$U\$}, enlarge y limits=false, ymin=-0.08, ymax=", p.qmax + 0.9,
           ", enlarge x limits=0.03, xtick={0,1,2}, legend style={at={(0.02,0.98)}, anchor=north west, ",
           "font=\\scriptsize, draw=none, fill=none}]\n")
@@ -256,7 +250,7 @@ function panel_controles(io, o)
     end
     print(io, "\\draw[gris40, dotted, line width=0.8pt] ({rel axis cs:0,0} |- {axis cs:0,", p.qmax,
           "}) -- ({rel axis cs:1,0} |- {axis cs:0,", p.qmax, "});\n")
-    # Sobre la línea y a la derecha: debajo, el escalón del codo en τ ≈ 1,75 lo cruzaba.
+    # El texto va sobre la línea y a la derecha, donde no cruza el escalón del codo.
     print(io, "\\node[anchor=south east, xshift=-1pt, yshift=1pt, font=\\scriptsize, text=gris30] at (axis cs:",
           p.T, ",", p.qmax, ") {\$q_{\\max}\$};\n")
 end
@@ -281,7 +275,7 @@ function escribir_figura_frontera(o, dir)
     archivo
 end
 
-# Figura del LQ de seguimiento (C2): una columna por perturbación (P(0) o η un 20 % arriba) y dos filas,
+# Figura del LQ de seguimiento: una columna por perturbación (P(0) o η un 20 % arriba) y dos filas,
 # ℓ(τ) arriba y U(τ) abajo. En cada panel van la nominal, el lazo abierto sobre el sistema perturbado y el
 # LQ de seguimiento; el panel de ℓ lleva escrito el error terminal, que es el resultado. Las series vienen
 # de `datos_figura_lq`, que usa la misma lista de casos que el json.
@@ -295,7 +289,7 @@ function figura_lq(io, d)
           "pt, height=", s.h, "pt]\n")
     for (fila, campo) in ((1, :ell), (2, :u))
         for (col, c) in enumerate(d.casos)
-            rotulo = fila == 1 ? "largo \$\\ell\$" : "caudal \$U\$"
+            rotulo = fila == 1 ? "semilongitud \$\\ell\$" : "caudal \$U\$"
             extra = fila == 2 ? ", enlarge y limits=false, ymin=-0.08, ymax=$(d.qmax + 0.3)" : ""
             print(io, "\\nextgroupplot[ylabel={", rotulo, "}", extra,
                   fila == 2 && col == 1 ? ", legend style={at={(0.91,0.0)}, anchor=south east, font=\\scriptsize, draw=none, " *
@@ -336,7 +330,7 @@ function escribir_figura_lq(d, dir)
     archivo
 end
 
-# Figura del objetivo 5 (C5), en dos paneles del mismo experimento sobre la barra con defecto: a la
+# Figura del objetivo 5, en dos paneles del mismo experimento sobre la barra con defecto: a la
 # izquierda el programa de carga d_k (el óptimo cerrado, el descenso proyectado y el punto de partida) y a
 # la derecha el daño α(x) que produce, etapa por etapa. El recuadro compara |Λ − blanco| del cerrado y del
 # descenso en escala logarítmica. No se usa groupplot porque el recuadro necesita anclarse a un eje con
@@ -353,7 +347,7 @@ function panel_programa_at2(io, d)
           "pt, xlabel={etapa \$k\$}, ylabel={carga \$d_k/(\\varepsilon_c L)\$}, ",
           "xtick={1,2,3,4,5,6}, enlarge x limits=0.06, enlarge y limits=false, ymin=0, ymax=0.85, ",
           "ytick={0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8}, yticklabels={0,,0{,}2,,0{,}4,,0{,}6,,0{,}8}, ",
-          # La leyenda va sobre el eje, en una fila: adentro chocaba con el recuadro o con la curva de partida.
+          # La leyenda va sobre el eje, en una fila.
           "legend style={at={(0.5,1.02)}, anchor=south, font=\\scriptsize, draw=none, fill=none, legend columns=3, ",
           "column sep=4pt}, legend image post style={xscale=0.6}]\n")
     curva(io, "C0:", k, d.carga_inicial ./ d.escala; ancho = 1.0, extra = ", mark=none")
@@ -364,12 +358,11 @@ function panel_programa_at2(io, d)
     print(io, "\\addlegendentry{cerrado}\n")
     print(io, "\\end{axis}\n")
     # El recuadro muestra el error de seguimiento por etapa, que el gráfico grande no deja ver porque las
-    # dos cargas se superponen. Va arriba a la izquierda, en el hueco sobre las curvas: abajo tapaba la de
-    # partida.
-    print(io, "\\begin{axis}[at={(programa.north west)}, anchor=north west, xshift=33pt, yshift=-5pt, ",
+    # dos cargas se superponen. Va arriba a la izquierda, sobre las curvas.
+    print(io, "\\begin{axis}[at={(programa.north west)}, anchor=north west, xshift=56pt, yshift=-5pt, ",
           EJE_CHICO, ", width=", s.wr, "pt, height=", s.hr,
           "pt, ylabel={\$|\\Lambda_k-\\Lambda^\\ast_k|\$}, ",
-          "ylabel style={yshift=-2pt, fill=white, inner sep=1pt}, ",
+          "ylabel style={at={(axis description cs:-0.62,0.5)}, anchor=south, fill=white, inner sep=1pt}, ",
           "tick label style={font=\\tiny, fill=white, inner sep=1pt}, ",
           "xtick={1,3,6}, enlarge x limits=0.08, ymin=1e-16, ymax=1e-2, ytick={1e-14,1e-8,1e-4}]\n")
     curva(io, "C1--", k, max.(abs.(d.lambda_descenso .- d.blancos), 1e-16); ancho = 0.8)
@@ -398,8 +391,7 @@ function panel_dano_at2(io, d)
     c = length(a1) ÷ 2 + 1
     print(io, "\\draw[gris40, ->, line width=0.7pt] (axis cs:0.5,", @sprintf("%.4f", a1[c] + 0.012),
           ") -- (axis cs:0.5,", @sprintf("%.4f", aK[c] - 0.012), ");\n")
-    # A la derecha, bajo la leyenda: la campana de α cae a cero en x = L, así que esa zona queda libre en
-    # todas las etapas. Abajo a la derecha, que es donde iría por costumbre, pisa las primeras.
+    # A la derecha, bajo la leyenda: la campana de α cae a cero en x = L, así que esa zona queda libre en todas las etapas.
     print(io, "\\node[anchor=north east, align=right, font=\\scriptsize, inner sep=1pt] ",
           "at (rel axis cs:0.985,0.80) {defecto de \$G_c\$:\\\\\n",
           "\$-$(round(Int, 100 * d.p.defecto))\$\\,\\% en \$x/L=0{,}5\$,\\\\\n",
@@ -425,7 +417,7 @@ function escribir_figura_at2_control(d, dir)
     archivo
 end
 
-# Figura del objetivo 1 (C1): dos paneles en el mismo plano de fase (ℓ, P). A la izquierda, sin inyectar,
+# Figura del objetivo 1: dos paneles en el mismo plano de fase (ℓ, P). A la izquierda, sin inyectar,
 # cuatro presiones iniciales que terminan en su equilibrio (ℓ_∞, 0), marcado junto con su cota explícita.
 # A la derecha, cuatro caudales constantes, ninguno con equilibrio, y el umbral U_c que llega justo a ℓ_d
 # en τ = T. La familia libre nunca cruza la línea ℓ_d y la forzada solo la cruza por encima del umbral:
@@ -434,22 +426,21 @@ const TAM_OBJ1 = (w = 152.0, h = 116.0, sep = 46.0)
 const TRAZOS_OBJ1 = ("C0:", "k-", "C1-.", "C2--")
 const ANCHOS_OBJ1 = (1.0, 1.6, 1.1, 1.1)
 
-# La línea vertical ℓ = ℓ_d, el largo objetivo.
+# La línea vertical ℓ = ℓ_d, la semilongitud objetivo.
 linea_objetivo(io, ℓd) =
     print(io, "\\draw[gris40, dashed, line width=0.8pt] ({axis cs:", ℓd, ",0} |- {rel axis cs:0,0}) -- ",
           "({axis cs:", ℓd, ",0} |- {rel axis cs:0,1});\n")
 
-# El rótulo ℓ_d va como tick extra del eje y no como nodo adentro, porque pgfplots dibuja la leyenda al
-# final y lo taparía.
+# El rótulo ℓ_d va como tick extra del eje y, porque un nodo adentro quedaría bajo la leyenda.
 rotulo_objetivo(ℓd) = "extra x ticks={$ℓd}, extra x tick labels={\$\\ell_d\$}, " *
                       "extra x tick style={grid=none, tick style={gris40}, " *
                       "tick label style={font=\\scriptsize, text=gris30}}, "
 
 function panel_libre_obj1(io, d)
-    print(io, "\\nextgroupplot[xlabel={largo \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
+    print(io, "\\nextgroupplot[xlabel={semilongitud \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
           "legend style={at={(0.97,0.97)}, anchor=north east, font=\\scriptsize, draw=none, ",
           "fill=white}, ",
-          # El eje llega hasta pasado ℓ_d, para que se vea que ninguna trayectoria lo alcanza.
+          # El eje llega más allá de ℓ_d, para mostrar que ninguna trayectoria libre lo alcanza.
           "title={\\scriptsize sin inyectar, \$U\\equiv0\$}, xmax=", round(d.p.ℓd + 0.03; digits = 2), "]\n")
     for (k, c) in enumerate(d.libres)
         curva(io, TRAZOS_OBJ1[k], c.ℓ, c.P; ancho = ANCHOS_OBJ1[k])
@@ -466,7 +457,7 @@ end
 rot_caudal(U) = U == round(U) ? string(round(Int, U)) : dec(U, 1)
 
 function panel_forzada_obj1(io, d)
-    print(io, "\\nextgroupplot[xlabel={largo \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
+    print(io, "\\nextgroupplot[xlabel={semilongitud \$\\ell\$}, ylabel={presión \$P\$}, ", rotulo_objetivo(d.p.ℓd),
           "legend style={at={(0.97,0.03)}, anchor=south east, font=\\scriptsize, draw=none, ",
           "fill=white}, ",
           "title={\\scriptsize \$U\$ constante, hasta \$\\tau=T\$}]\n")

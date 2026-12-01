@@ -1,13 +1,8 @@
-# Adjunto discreto del AT2 y gradiente del costo respecto del programa de carga (C5).
-# En cada etapa k el forward deja ∇Ê(α^k; d_k) = 0 en los nodos libres y α^k_i = α^{k-1}_i en los
-# congelados, con Ê la energía ya reducida en u. El adjunto usa esas mismas filas y se recorre hacia atrás,
-# igual que en el modelo reducido.
-# El Hessiano reducido ∇²Ê no es el del paso en α: eliminar u agrega un término de rango uno,
-# 2c·∇S∇Sᵗ/S³, que lo vuelve denso porque la tensión es global en la barra. Sin ese término el gradiente
-# no calza con diferencias finitas.
-# Congelar el conjunto activo da la derivada de la rama, no la de la aplicación carga → estado, que no es
-# derivable donde el conjunto activo cambia. Como señalan Neitzel, Wick y Wollner, el problema es un MPCC y
-# las condiciones de calificación estándar no se cumplen.
+# Adjunto discreto del AT2 y gradiente del costo respecto del programa de carga.
+# En cada etapa k el forward deja ∇Ê(α^k; d_k) = 0 en los nodos libres y α^k_i = α^{k-1}_i en los congelados,
+# con Ê la energía reducida en u; el adjunto usa esas filas y se recorre hacia atrás. El Hessiano reducido lleva
+# un término de rango uno, 2c·∇S∇Sᵗ/S³, que sale de eliminar u. Congelar el conjunto activo da la derivada de
+# la rama; el problema es un MPCC (Neitzel, Wick y Wollner).
 
 # ∂S/∂A_i con S = Σ_e (1-α_e)^{-2}, que da Σ_{e∋i} (1-α_e)^{-3}.
 function grad_S(u, p::ParAT2)
@@ -77,10 +72,8 @@ function trabajo_at2(sol)
 end
 
 # Blanco de daño por etapa: un escalar es blanco terminal y un vector es seguimiento etapa a etapa.
-# El AT2 reducido no depende de la velocidad de carga, así que con carga monótona α^k depende solo de d_k.
-# Con blanco terminal J depende solo de d_K: el descenso llega al blanco, pero el programa queda
-# indeterminado. Con seguimiento sí queda determinado, y con omega = 0 tiene óptimo cerrado, Λ(d_k) =
-# blanco_k en cada etapa con Λ el largo dañado, que es contra lo que se compara.
+# Con blanco terminal el programa queda indeterminado; con seguimiento y omega = 0 el óptimo cerrado es
+# Λ(d_k) = blanco_k en cada etapa, con Λ la longitud dañada.
 pesos_objetivo(objetivo::Real, K::Int) =
     ([k == K ? 1.0 : 0.0 for k in 1:K], fill(Float64(objetivo), K))
 pesos_objetivo(objetivo::AbstractVector, K::Int) =

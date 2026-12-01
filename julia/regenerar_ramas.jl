@@ -2,11 +2,11 @@
 # Regenera el §5.5 del informe final, las dos ramas: final/resultados/dos_ramas.json, final/figuras/dos-ramas.tex
 # y final/informe/cifras-ramas.tex. No toca los otros json de final/ ni avance/.
 # Uso, desde la raíz del repositorio: julia/bin/jl --project=julia julia/regenerar_ramas.jl
-# RAMAS_SALIDA cambia la raíz de escritura (para probarlo en un espejo sin tocar el repositorio).
+# RAMAS_SALIDA cambia la raíz de escritura.
 using Fractura, JSON, Test
 const F = Fractura
 
-# En el espejo, el archivo nuevo se carga dentro del módulo; en el repositorio ya viene incluido.
+# Si el módulo no trae dos_ramas, se carga el archivo indicado en RAMAS_FUENTE.
 isdefined(F, :dos_ramas) || Base.include(F, ENV["RAMAS_FUENTE"])
 
 const SALIDA = get(ENV, "RAMAS_SALIDA", F.RAIZ)

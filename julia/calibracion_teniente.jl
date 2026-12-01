@@ -1,7 +1,7 @@
 # julia/calibracion_teniente.jl
 # Por qué el caso base queda adimensional: con los datos de El Teniente que hay publicados, la estimación de
-# tenacidad de una grieta plana (KGD, sin filtración) da un largo muy superior al supuesto de diseño de la mina.
-# Abertura de la KGD con presión neta p uniforme: w(x) = (4p/E')√(L² − x²), área (2π/E') p L²; propagación en
+# tenacidad de una grieta plana (KGD, sin filtración) da una semilongitud muy superior al supuesto de diseño de la mina.
+# Apertura de la KGD con presión neta p uniforme: w(x) = (4p/E')√(L² − x²), área (2π/E') p L²; propagación en
 # K_I = p√(πL) = K_Ic. Con V = H·área queda L^{3/2} = V E' / (2√π H K_Ic).
 # Entradas con fuente: E y ν (Zepeda y Krstulovic 2019, p. 247), caudal (Mejia et al. 2022, Tabla 1).
 # Supuestos sin fuente: K_Ic, la altura H y los 30 min de inyección. Escribe final/resultados/calibracion_teniente.json.
@@ -18,7 +18,7 @@ L_diseno = 20.0
 
 L = (V * Ep / (2 * sqrt(pi) * H * KIc))^(2 / 3)
 p_neta(ℓ) = KIc / sqrt(pi * ℓ)
-# La tenacidad aparente que haría falta para que la misma inyección se detenga en el largo de diseño.
+# La tenacidad aparente que haría falta para que la misma inyección se detenga en la semilongitud de diseño.
 KIc_para_diseno = V * Ep / (2 * sqrt(pi) * H * L_diseno^1.5)
 
 res = Dict{String, Any}("E_GPa" => E / 1e9, "nu" => ν, "E_prima_GPa" => Ep / 1e9, "caudal_L_s" => 1000Q,

@@ -1,6 +1,6 @@
 # Regenera los resultados de la entrega final: los json de `final/resultados/`, sus figuras y las cifras del
-# informe. `avance/` es una entrega cerrada y no se toca acá: los objetivos 1, 3 y 4 del caso base n = 40 se
-# escriben en `final/` (json, figuras y cifras-base.tex), con los mismos nombres que tenían en el avance.
+# informe. `avance/` no se toca: los objetivos 1, 3 y 4 del caso base n = 40 se escriben en `final/` (json,
+# figuras y cifras-base.tex), con los mismos nombres que tenían en el avance.
 # Uso, desde la raíz del repositorio: julia/bin/jl --project=julia julia/regenerar_final.jl
 using Fractura, JSON, Test
 
@@ -24,7 +24,7 @@ for (nombre, o) in (("objetivo 1", o1), ("objetivo 3", o3), ("objetivo 4", o4), 
     end
 end
 
-# La corrida se detiene si un criterio da falso: un criterio que falla y se publica igual no es criterio.
+# La corrida se detiene si un criterio da falso.
 @testset "criterios de la entrega final" begin
     for (nombre, o) in (("objetivo1", o1), ("objetivo3", o3), ("objetivo4", o4), ("objetivo2", o2), ("acuerdo", oac), ("diseno_fisher", odf),
                           ("objetivo5_at2", o5))
@@ -56,11 +56,9 @@ end
 println("escrito: ", joinpath("final", "resultados", "cruce_lyapunov_atribucion.json"))
 
 FIGS = joinpath(RAIZ, "final", "figuras")
-# Las tres figuras que en el avance eran de avance/reporte/figuras (comparación, cota activa y
-# retroalimentación), ahora con el caso base n = 40.
+# Las figuras de comparación, cota activa y retroalimentación, con el caso base n = 40.
 escribir_figuras(datos_figuras(f3, f4, o4), FIGS; final = true);
-# La figura del objetivo 1 no sale de un json (el del objetivo 1 es del avance, congelado) sino de la
-# derivación y del integrador, así que sus cifras las escribe el generador y no hay macro que las publique.
+# La figura del objetivo 1 sale de la derivación y del integrador y no de un json, así que sus cifras no tienen macro.
 escribir_figura_obj1(datos_figura_obj1(), FIGS);
 escribir_figura_acuerdo(dac, FIGS);
 escribir_figura_frontera(odf, FIGS);

@@ -3,7 +3,7 @@
 \definecolor{rojo}{HTML}{D62728}\definecolor{gris40}{gray}{0.4}\definecolor{gris30}{gray}{0.3}%
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 2, horizontal sep=44.0pt, vertical sep=26.0pt, x descriptions at=edge bottom}, scale only axis, axis line style={line width=0.8pt}, tick style={black, line width=0.8pt}, tick align=outside, major tick length=3.5pt, xtick pos=lower, ytick pos=left, grid=major, grid style={black!31, opacity=0.25, line width=0.8pt}, label style={font=\footnotesize}, tick label style={font=\scriptsize}, legend style={font=\scriptsize, draw=none, fill=none}, legend cell align=left, /pgf/number format/use comma, /pgf/number format/1000 sep={}, scaled ticks=false, enlarge x limits=0.05, enlarge y limits=0.05, xlabel={$\tau$}, width=150.0pt, height=92.0pt]
-\nextgroupplot[ylabel={largo $\ell$}, title={\scriptsize $P(0)$ un 20\,\% arriba}]
+\nextgroupplot[ylabel={semilongitud $\ell$}, title={\scriptsize $P(0)$ un 20\,\% arriba}]
 \addplot[black, solid, line width=1.6pt, no marks] table[row sep=\\] {x y\\
 0 1\\
 0.005 1\\
@@ -1216,7 +1216,7 @@
 \node[anchor=north west, align=left, font=\scriptsize, inner sep=1pt] at (rel axis cs:0.03,0.97) {desviación relativa en $\tau=T$:\\
 {\color{C1}lazo abierto $3{,}72$\,\%} · {\color{C0}LQ $0{,}07$\,\%}\\
 factor $56{,}7$};
-\nextgroupplot[ylabel={largo $\ell$}, title={\scriptsize $\eta$ un 20\,\% arriba}]
+\nextgroupplot[ylabel={semilongitud $\ell$}, title={\scriptsize $\eta$ un 20\,\% arriba}]
 \addplot[black, solid, line width=1.6pt, no marks] table[row sep=\\] {x y\\
 0 1\\
 0.005 1\\

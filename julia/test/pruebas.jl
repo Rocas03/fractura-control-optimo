@@ -1111,15 +1111,15 @@ end
     @test maximum(abs, o2.carga .- dex) > 10 * maximum(abs, o.carga .- dex)
 end
 
-# Cifras del informe final: no se revisan una por una, sino la cobertura, que los nombres sirvan como macros de LaTeX
-# (solo letras y sin repetirse) y que una cifra conocida traiga el número de su json.
+# Cifras del informe final: cobertura, nombres válidos como macros de LaTeX (solo letras y sin repetirse) y que una
+# cifra conocida traiga el número de su json.
 @testset "cifras del informe: cobertura, nombres y una cifra contra su json" begin
     c, fuera = cifras_informe(; detalle = true)
     @test length(c) > 0
-    # 413 cifras: las de los cinco json de final/, 11 del bloque borde de HJB (objetivo4_hjb.json), 12 de la malla 641
+    # 418 cifras (5 de ellas en porcentaje, con sufijo Pct): las de los cinco json de final/, 11 del bloque borde de HJB (objetivo4_hjb.json), 12 de la malla 641
     # (hjb_641.json) y 13 de la estimación de El Teniente (calibracion_teniente.json); quedan fuera 73 valores
     # (strings, booleanos, nulos, vectores largos y las secciones de criterios).
-    @test length(c) == 413
+    @test length(c) == 418
     @test length(fuera) == 73
     nombres = first.(c)
     @test allunique(nombres)

@@ -1,13 +1,9 @@
 # Matriz de información de Fisher M(q) = Σ_k s_k s_kᵀ / σ², con s_k = ∂P(τ_k)/∂θ: cuán bien se separan los
 # parámetros midiendo solo la presión del pozo, con ruido gaussiano independiente de desviación σ.
-# Por Cramér–Rao, cov(θ̂) ⪰ M⁻¹ para todo estimador insesgado. La cota se contrasta con la dispersión de
-# mínimos cuadrados sobre réplicas sintéticas; sin eso sería una cuenta sobre el modelo y no sobre el
-# estimador.
-# Lo que se lee es la diagonal de M⁻¹, no 1/M_jj: una varianza chica con los demás parámetros fijos no es
-# identificabilidad. La inflación sqrt(M⁻¹_jj · M_jj) ≥ 1 mide cuánto se apoya θ_j en los otros.
-# Si la dispersión empírica queda muy por encima de la cota, el parámetro no se identifica con ese diseño.
-# σ fija la escala de M pero no los cocientes, mientras el estimador siga en régimen lineal; por eso el
-# experimento usa σ chico.
+# Por Cramér–Rao, cov(θ̂) ⪰ M⁻¹ para todo estimador insesgado; la cota se contrasta con la dispersión de
+# mínimos cuadrados sobre réplicas sintéticas. Se lee la diagonal de M⁻¹ y no 1/M_jj, y la inflación
+# sqrt(M⁻¹_jj · M_jj) ≥ 1 mide cuánto se apoya θ_j en los otros. σ fija la escala de M pero no los cocientes
+# mientras el estimador siga en régimen lineal.
 
 const SIGMA_FISHER = 1e-3
 

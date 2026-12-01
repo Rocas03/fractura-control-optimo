@@ -6,7 +6,7 @@
     "J_hjb_lazo_cerrado_fino": 0.8557378213002893,
     "max_diferencia_relativa": 0.00017794364189705627,
     "tolerancia": 0.0005,
-    "tolerancia_fijada_en": "sesión del 14-nov, después de la sonda de costo; no viene del plan"
+    "tolerancia_fijada_en": "tolerancia fijada después de medir las brechas"
   },
   "criterios": {
     "brechas_directo_bajan": true,

@@ -1,6 +1,5 @@
-# Comprobaciones numéricas de la lectura del modelo, traducidas de un script de Python con los mismos assert.
-# Las ocho identidades se comprueban en números, no en símbolos: 20 puntos al azar en BigFloat de 256 bits y derivadas
-# por paso complejo. El resto usa f y ∂f de modelo.jl.
+# Comprobaciones numéricas de la lectura del modelo: ocho identidades en 20 puntos al azar en BigFloat de 256 bits,
+# con derivadas por paso complejo. El resto usa f y ∂f de modelo.jl.
 
 const PASO_COMPLEJO_BIG = big"1e-60"
 dcomplejo(g, x) = imag(g(complex(x, PASO_COMPLEJO_BIG))) / PASO_COMPLEJO_BIG
@@ -50,8 +49,7 @@ function identidades_bigfloat(rng; puntos = 20)
     peor
 end
 
-# Con NoSpecialize, Vern9 se compila una vez por tipo de estado y no una por cada clausura, lo que ahorra varios
-# segundos de compilación.
+# Con NoSpecialize, Vern9 se compila una vez por tipo de estado y no una por cada clausura.
 const SIN_ESPECIALIZAR = parentmodule(ODEProblem).NoSpecialize
 function integrar_semilla(g, y0, tspan)
     s = solve(ODEProblem{false, SIN_ESPECIALIZAR}((y, _, t) -> g(y, t), y0, tspan), Vern9(); reltol = 2e-11,
@@ -91,7 +89,7 @@ function semilla_lectura()
     res["jacobiano_paso_complejo_error_max"] = maximum(errores)
     @assert maximum(errores) < 1e-11
 
-    # Coordenadas (ℓ, P) contra (ℓ, S, fuga) y balance de masa; n = 2, c = 1, η = 0,2 (fijado: es la semilla).
+    # Coordenadas (ℓ, P) contra (ℓ, S, fuga) y balance de masa; n = 2, c = 1, η = 0,2.
     p = con(Par(); n = 2.0)
     T, x0 = 2.0, SVector(1.0, 0.3)
     control(t) = 0.5 + 0.1 * sin(t)

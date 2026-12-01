@@ -1,13 +1,9 @@
-# Frontera entre costo de control e información: cuánto más hay que pagar en J para que la misma
-# inyección, además de llevar la fractura al largo objetivo, permita estimar los parámetros.
-# Se resuelve min_q Ψ_γ(q) = J(q) − γ log det M(q), con q constante a trozos en [0, qmax], J el costo del
-# método directo y M la matriz de Fisher en unidades relativas (derivadas respecto de log θ); sin eso,
-# log det M mezclaría parámetros de magnitudes distintas.
-# γ = 0 es el control óptimo puro y γ grande es el experimento óptimo sin mirar el costo; la frontera son
-# los óptimos intermedios y muestra el precio de la información.
-# ∇J es el adjunto exacto de `gradiente`; el gradiente de log det M va por diferencias finitas centradas,
-# porque el exacto pediría el adjunto del sistema con sensibilidades (segundas derivadas ∂²f/∂x∂θ). Por
-# eso la tolerancia de Ipopt se relaja a 1e-8: más abajo manda el error de las diferencias finitas.
+# Frontera entre costo de control e información: cuánto más hay que pagar en J para que la misma inyección,
+# además de llevar la fractura a la semilongitud objetivo, permita estimar los parámetros.
+# Se resuelve min_q Ψ_γ(q) = J(q) − γ log det M(q), con q constante a trozos en [0, qmax] y M la matriz de Fisher
+# en unidades relativas (derivadas respecto de log θ). γ = 0 es el control óptimo puro.
+# ∇J es el adjunto exacto de `gradiente`; el de log det M va por diferencias finitas centradas, por lo que la
+# tolerancia de Ipopt se relaja a 1e-8.
 
 const NS_DISENO = 8
 const TS_DISENO = collect(range(0.2, 2.0, length = 40))
@@ -92,8 +88,8 @@ function grad_proyectado(q, g, p)
     [(q[k] ≤ 1e-9 && g[k] > 0) || (q[k] ≥ p.qmax - 1e-9 && g[k] < 0) ? 0.0 : g[k] for k in eachindex(q)]
 end
 
-# Un punto de la frontera: el minimizador de Ψ_γ y lo que se reporta de él. Se arranca en qmax/2 y no en un caudal
-# chico: con n = 40, desde U = 0,5 el gradiente empuja a U ≡ 0, donde la grieta no crece y M(q) es singular.
+# Un punto de la frontera: el minimizador de Ψ_γ y lo que se reporta de él. Se arranca en qmax/2: con n = 40, desde
+# un caudal chico el gradiente empuja a U ≡ 0, donde la grieta no crece y M(q) es singular.
 function optimizar_diseno(p, γ; q0 = fill(p.qmax / 2, NS_DISENO), ts = TS_DISENO, σ = SIGMA_FISHER, kw...)
     st = ipopt(Diseno(p, γ, q0; ts, σ); IPOPT_DISENO..., kw...)
     q = clamp.(st.solution, 0.0, p.qmax)
@@ -109,8 +105,7 @@ function optimizar_diseno(p, γ; q0 = fill(p.qmax / 2, NS_DISENO), ts = TS_DISEN
        piso_en_el_optimo, grad_proy = norm(grad_proyectado(q, grad_psi(q, p, γ; ts, σ), p)))
 end
 
-# La frontera por continuación: cada γ parte del óptimo del γ anterior, para que Ipopt no salte a otro
-# mínimo y rompa la monotonía por una razón numérica.
+# La frontera por continuación: cada γ parte del óptimo del γ anterior.
 function frontera(γs; p = Par(), ts = TS_DISENO, σ = SIGMA_FISHER, q0 = fill(p.qmax / 2, NS_DISENO))
     out = []
     q = collect(float.(q0))
@@ -124,8 +119,7 @@ end
 
 const GAMMAS_FRONTERA = (0.0, 1e-3, 3e-3, 1e-2, 3e-2, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
 
-# El codo de la frontera, donde el informe marca el fin del tramo barato. Es una elección de lectura, no
-# un resultado del cálculo; la usan el json (bloque `codo`) y la figura de la frontera (figuras.jl).
+# El codo de la frontera, donde el informe marca el fin del tramo barato; es una elección de lectura.
 const GAMMA_CODO = 3e-2
 
 # Sobre este gradiente proyectado el punto de la frontera es un iterado y no un óptimo: la figura lo marca en rojo.
@@ -156,8 +150,8 @@ function diseno_fisher(p = Par(); γs = GAMMAS_FRONTERA, ts = TS_DISENO, σ = SI
         "la_frontera_satura" => (ld[end] - ld[end-1]) < 0.05 * maximum(diff(ld)),
         "el_peor_parametro_mejora_al_menos_3x" =>
             (fr[1].cota[peor] / fr[end].cota[peor]) > 3.0)
-    # Lectura, no criterio: «el óptimo de control es casi ciego» se afirma solo si λ_min en γ = 0 es al
-    # menos cien veces menor que en el extremo de diseño.
+    # Lectura: «el óptimo de control es casi ciego» se afirma si λ_min en γ = 0 es al menos cien veces menor que
+    # en el extremo de diseño.
     lectura = Dict("peor_parametro" => string(PARS_SENS[peor]),
                    "cota_relativa_peor_en_gamma0" => fr[1].cota[peor],
                    "cota_relativa_peor_en_gamma_max" => fr[end].cota[peor],

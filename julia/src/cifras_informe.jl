@@ -1,13 +1,9 @@
 # Cifras del informe final: un \newcommand por cada número de los json de `final/resultados/`, con el
-# formato de `cifras.jl`. Acá no se eligen cifras a mano: se recorren los json completos, así que ninguna
-# cifra del informe se tipea y, si un json cambia, la macro cambia sola.
-# Entran todos los escalares numéricos y los vectores de a lo más MAX_COMPONENTES componentes, componente
-# por componente (incluidas las matrices 2×2). Quedan fuera los criterios, los booleanos, los strings y las
-# series largas; `cifras_informe(; detalle = true)` devuelve además lo que quedó fuera y por qué.
-# El nombre de la macro es \cf + prefijo del json + un trozo CamelCase por clave de la ruta, con cada dígito
-# escrito en palabra (0 → Cero, …, 9 → Nueve), porque \newcommand no acepta dígitos; la componente i de un
-# vector es el trozo `cI`. Por ejemplo, acuerdo_tres_metodos/acuerdo_en_J/J_directo_N400 da
-# \cfacuAcuerdoEnJJDirectoNCuatroCeroCero. Dos rutas con el mismo nombre son error.
+# formato de `cifras.jl`. Se recorren los json completos, así que si un json cambia la macro cambia sola.
+# Entran los escalares y los vectores de a lo más MAX_COMPONENTES componentes; `cifras_informe(; detalle = true)`
+# devuelve además lo que quedó fuera y por qué. El nombre es \cf + prefijo del json + un trozo CamelCase por
+# clave de la ruta, con cada dígito en palabra (\newcommand no acepta dígitos): acuerdo_tres_metodos/acuerdo_en_J/J_directo_N400
+# da \cfacuAcuerdoEnJJDirectoNCuatroCeroCero. Dos rutas con el mismo nombre son error.
 const CIFRAS_FINAL = joinpath(RAIZ, "final", "informe", "cifras-final.tex")
 
 # Los json de la entrega final, cada uno con su prefijo de macro; `cruce_lyapunov_atribucion` lo escribe
@@ -44,6 +40,29 @@ function numero_informe(x)
     dec(x, max(0, 3 - floor(Int, log10(a))))
 end
 
+# Con `sig` cifras significativas y sin ceros de relleno: 0,2 y no 0,2000.
+function numero_corto(x, sig)
+    x isa Integer && return string(x)
+    exigir(isfinite(x), "valor no finito: $x")
+    x == 0 && return "0"
+    a = abs(x)
+    (a >= 1e4 || a < 1e-3) && return sci(x, sig)
+    isinteger(x) && return g(x)
+    s = dec(x, max(0, sig - 1 - floor(Int, log10(a))))
+    occursin("{,}", s) || return s
+    ent, fr = split(s, "{,}")
+    fr = rstrip(fr, '0')
+    isempty(fr) ? ent : ent * "{,}" * fr
+end
+
+# El mismo valor en porcentaje, sin el signo: 2 cifras significativas bajo 100 y 3 desde 100.
+porcentaje_informe(x) = numero_corto(100 * x, abs(100 * x) < 100 ? 2 : 3)
+
+# Los json con cifras cortas (3 cifras significativas), y las claves que además llevan una macro en porcentaje con sufijo Pct.
+const PREFIJOS_CORTOS = ("fis",)
+const CLAVES_PORCENTAJE = ("cota_relativa_peor", "cota_relativa_peor_en_gamma0", "cota_relativa_peor_en_gamma_max",
+                           "precio_en_J", "precio_en_J_del_extremo")
+
 # Recorre el json y separa lo que entra como cifra de lo que queda fuera, con su razón.
 function _recorrer!(c, fuera, prefijo, ruta, v)
     nombre() = nombre_cifra(prefijo, ruta)
@@ -64,7 +83,12 @@ function _recorrer!(c, fuera, prefijo, ruta, v)
     elseif v isa Bool
         push!(fuera, (camino(), "booleano"))
     elseif v isa Number
-        push!(c, nombre() => numero_informe(v))
+        if prefijo in PREFIJOS_CORTOS
+            push!(c, nombre() => numero_corto(v, 3))
+            !isempty(ruta) && ruta[end] in CLAVES_PORCENTAJE && push!(c, nombre() * "Pct" => porcentaje_informe(v))
+        else
+            push!(c, nombre() => numero_informe(v))
+        end
     elseif v isa AbstractString
         push!(fuera, (camino(), "string"))
     else

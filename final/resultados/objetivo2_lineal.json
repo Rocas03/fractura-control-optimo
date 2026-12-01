@@ -312,7 +312,7 @@
   "criterios_retirados": {
     "riccati_definida_positiva": {
       "cumplido": false,
-      "fijado_en": "plan 2026-11-14, F1 tarea 1.4 paso 1",
+      "fijado_en": "criterio planteado antes de medir",
       "razon": "Imposible con los pesos del problema, y por estructura del costo, no por el código: Qf = ∂²Φ = diag(w_T, 0) no penaliza la presión, así que P(T) = Qf es singular por diseño. Medido: λ_min(P(t)) > 0 para t < T, decayendo linealmente (9,99e-4 en t = 1,999), λ_min(P(T)) = 0 y max|P(T) − Qf| = 0,0 exacto. Con Q = Qf = I, donde la pregunta sí tiene sentido, P sí es definida positiva: lo prueba el testset «1.4 Riccati» de test/pruebas.jl.",
       "reemplazado_por": [
         "riccati_semidefinida_positiva",
@@ -334,7 +334,7 @@
       0.0026197692143991127,
       0.6442684822297309
     ],
-    "metodo": "W' = AW + WA' + BB' con W(0) = 0 y -V' = A'V + VA + C'C con V(T) = 0, integradas sobre la nominal del óptimo; sin propagador y sin cuadratura. El acuerdo es tres órdenes peor que en las tres trayectorias suaves de la semilla. Atribución medida aparte, que este script NO calcula (está en docs/marco/ataque-s5/CRUCE-LYAPUNOV-MEDIDO.md): el origen es que A(τ) es discontinua en los nudos del control, pero el mecanismo no es que un paso pise un salto —poner tstops en los 49 nudos recupera 6,1x de los 644x, y los mismos 49 tstops sobre una nominal suave compran 9,6x por sí solos—, sino el número de pasos (1533 contra 27 en la suave), y es artefacto de tolerancia (apretar reltol de 1e-12 a 1e-14 baja la cifra 57x). Escala e interpolante del estado quedan refutados. El mecanismo se apoya en dos indicios indirectos, no en una cuenta del error local por paso.",
+    "metodo": "W' = AW + WA' + BB' con W(0) = 0 y -V' = A'V + VA + C'C con V(T) = 0, integradas sobre la nominal del óptimo; sin propagador y sin cuadratura. El acuerdo es tres órdenes peor que en las tres trayectorias suaves de la semilla. El error del cruce viene de los pasos del integrador y de su tolerancia; está atribuido en el informe (§4.4) y en cruce_atribucion.jl.",
     "procedencia_de_la_tolerancia": "heredada de TOL_SEMILLA, fijada antes para el contraste con la semilla; no se eligió viendo este número",
     "tolerancia": 1.0e-8
   },

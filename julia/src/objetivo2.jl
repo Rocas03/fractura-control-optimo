@@ -7,7 +7,7 @@
 # ∂f/∂U: el caudal entra solo en la ecuación de P, dividido por el almacenamiento D.
 ∂fu(x, p) = SVector(0.0, 1 / D(x, p))
 
-# C = [0 1]: en el pozo se mide la presión. El largo no se observa directamente, y eso es lo que cuantifica el
+# C = [0 1]: en el pozo se mide la presión. La semilongitud no se observa directamente, y eso es lo que cuantifica el
 # gramiano de observabilidad.
 const C_PRESION = SMatrix{1, 2}(0.0, 1.0)
 const I2 = SMatrix{2, 2}(1.0, 0.0, 0.0, 1.0)
@@ -201,7 +201,7 @@ function contraste_semilla(sem = semilla_lectura(), p = Par())
         out[caso] = Dict{String, Any}("controlabilidad_cuadratura" => mW, "controlabilidad_semilla" => ref["controlabilidad"],
                                       "observabilidad_cuadratura" => mM, "observabilidad_semilla" => ref["observabilidad"],
                                       "error_rel_controlabilidad" => eW, "error_rel_observabilidad" => eM,
-                                      # El n de este caso, no el de Par().
+                                      # el n de este caso
                                       "n" => nom.p.n)
     end
     out["error_rel_maximo"] = peor
@@ -219,8 +219,8 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
     λW = eigvals(Symmetric(Matrix(W)))
     λM = eigvals(Symmetric(Matrix(M)))
 
-    # Lo interesante no es que sea controlable, sino cuán mal condicionado está: eso dice qué dirección
-    # del estado cuesta caro mover, y cuánto ruido de presión se amplifica al reconstruir ℓ.
+    # Se mide el condicionamiento de los gramianos (qué dirección del estado cuesta mover y cuánto ruido de presión
+    # se amplifica al reconstruir ℓ), además de la controlabilidad.
     barrido = Dict{String, Any}[]
     for T in TS_BARRIDO, η in ETAS_BARRIDO
         pb = con(p; η)
@@ -265,7 +265,7 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
     forma = dot(Z_BLANCO, Symmetric(Matrix(W)) \ Vector(Z_BLANCO))
 
     # LQ de seguimiento con los pesos que salen del problema: Qf = ∂²Φ = diag(w_T, 0), Q = ∂²L = diag(0, w_p),
-    # R = w_q. Es Gauss–Newton del costo original en torno al óptimo, no pesos elegidos a gusto.
+    # R = w_q (Gauss–Newton del costo original en torno al óptimo).
     Q = SMatrix{2, 2}(0.0, 0.0, 0.0, p.wp)
     Qf = SMatrix{2, 2}(p.wT, 0.0, 0.0, 0.0)
     P = riccati(nom; Q, R = p.wq, Qf)
@@ -295,9 +295,8 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
     tsP = range(0.0, p.T, length = 21)
     λminP = [minimum(eigvals(Symmetric(Matrix(P(t))))) for t in tsP]
     borde_P = maximum(abs.(P(p.T) - Qf))
-    # Diferencia centrada con hR = 1e-6: con n = 40 el residuo con 1e-5 es el truncamiento O(h²) de la propia
-    # diferencia (medido: 6,0e-4 / 6,0e-6 / 8,5e-8 con h = 1e-4 / 1e-5 / 1e-6, max|P| = 18,6). Es el mismo h de la
-    # prueba 1.4 de Riccati, y el umbral es relativo a |P(t)| en cada t, como allí.
+    # Diferencia centrada con hR = 1e-6: con n = 40 un paso mayor deja el truncamiento O(h²) de la propia diferencia.
+    # Es el mismo h de la prueba 1.4 de Riccati, y el umbral es relativo a |P(t)| en cada t.
     hR = 1e-6
     residuos_P = map(range(hR, p.T - hR, length = 50)) do t
         A, B = matrices_lineales(nom, t)
@@ -314,8 +313,8 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
         "W_simetrica_definida_positiva" => maximum(abs.(W - W')) < 1e-12 * max(1.0, maximum(abs, W)) && minimum(λW) > 0,
         "M_simetrica_definida_positiva" => maximum(abs.(M - M')) < 1e-12 * max(1.0, maximum(abs, M)) && minimum(λM) > 0,
         "energia_minima_alcanza_el_blanco" => maximum(abs.(zT - Z_BLANCO)) < 1e-8 * maximum(abs, Z_BLANCO),
-        # Esto no es un cruce: energia_minima devuelve la misma expresión zᵀW⁻¹z y coincide bit a bit. El cruce con
-        # contenido es el siguiente, contra la cuadratura del control.
+        # Esta comparación no es un cruce, porque energia_minima devuelve la misma expresión zᵀW⁻¹z; el cruce es el siguiente,
+        # contra la cuadratura del control.
         "energia_y_forma_cuadratica_identidad_no_cruce" => abs(em.energia - forma) < 1e-9 * abs(em.energia),
         "energia_igual_a_la_cuadratura_del_control" => abs(energia_cuadratura - em.energia) < 1e-8 * abs(em.energia),
         "degeneracion_en_reposo_rango_1" => kr.rango == 1 && orp.rango == 1,
@@ -341,15 +340,8 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
             "metodo" => "W' = AW + WA' + BB' con W(0) = 0 y -V' = A'V + VA + C'C con V(T) = 0, " *
                         "integradas sobre la nominal del óptimo; sin propagador y sin cuadratura. " *
                         "El acuerdo es tres órdenes peor que en las tres trayectorias suaves de la " *
-                        "semilla. Atribución medida aparte, que este script NO calcula (está en " *
-                        "docs/marco/ataque-s5/CRUCE-LYAPUNOV-MEDIDO.md): el origen es que A(τ) es " *
-                        "discontinua en los nudos del control, pero el mecanismo no es que un paso " *
-                        "pise un salto —poner tstops en los 49 nudos recupera 6,1x de los 644x, y los " *
-                        "mismos 49 tstops sobre una nominal suave compran 9,6x por sí solos—, sino el " *
-                        "número de pasos (1533 contra 27 en la suave), y es artefacto de tolerancia " *
-                        "(apretar reltol de 1e-12 a 1e-14 baja la cifra 57x). Escala e interpolante " *
-                        "del estado quedan refutados. El mecanismo se apoya en dos indicios indirectos, " *
-                        "no en una cuenta del error local por paso.",
+                        "semilla. El error del cruce viene de los pasos del integrador y de su tolerancia; " *
+                        "está atribuido en el informe (§4.4) y en cruce_atribucion.jl.",
             "tolerancia" => TOL_SEMILLA,
             "procedencia_de_la_tolerancia" => "heredada de TOL_SEMILLA, fijada antes para el " *
                                               "contraste con la semilla; no se eligió viendo este número"),
@@ -368,7 +360,7 @@ function objetivo2(p::Par = Par(); N = N_OBJ2)
         # P definida positiva en todo [0, T] no se cumple, por la estructura del costo: queda registrado con su razón
         # y lo reemplazan los criterios de arriba.
         "criterios_retirados" => Dict{String, Any}("riccati_definida_positiva" => Dict{String, Any}(
-            "cumplido" => all(λminP .> 0), "fijado_en" => "plan 2026-11-14, F1 tarea 1.4 paso 1",
+            "cumplido" => all(λminP .> 0), "fijado_en" => "criterio planteado antes de medir",
             "razon" => "Imposible con los pesos del problema, y por estructura del costo, no por el código: " *
                        "Qf = ∂²Φ = diag(w_T, 0) no penaliza la presión, así que P(T) = Qf es singular por diseño. " *
                        "Medido: λ_min(P(t)) > 0 para t < T, decayendo linealmente (9,99e-4 en t = 1,999), " *

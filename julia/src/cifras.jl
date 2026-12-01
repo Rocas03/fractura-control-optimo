@@ -1,12 +1,10 @@
 # Cifras del reporte de avance: un \newcommand por cada número, leído de los json recién escritos. Antes de
 # escribir comprueba que lo que el texto afirma con palabras siga siendo cierto (la cota no se activa en el
 # caso base, la brecha directo-disparo baja como h², todos los criterios en verde, etc.); si algo falla, da
-# error y no escribe nada. Es una traducción fiel de un script anterior en Python, y por eso imita su
-# formato (`pot10`, `lista_py`).
+# error y no escribe nada. `pot10` y `lista_py` fijan el formato de las macros.
 const CIFRAS = joinpath(RAIZ, "avance", "reporte", "cifras.tex")
 # Las mismas cifras para el caso base n = 40 del informe final, con los json de final/resultados. El modo
-# `caso = :final` cambia solo las afirmaciones que dependen de n: la cota sí se activa (un arco), la brecha baja
-# entre 3,5 y 4,5 veces por duplicación, y el experimento q_max = 0,8 ya no existe (lo reemplaza ese arco).
+# `caso = :final` cambia solo las afirmaciones que dependen de n (la cota se activa en un arco y no hay experimento q_max = 0,8).
 const CIFRAS_BASE = joinpath(RAIZ, "final", "informe", "cifras-base.tex")
 
 coma(s) = replace(s, "." => "{,}")
@@ -14,7 +12,7 @@ coma(s) = replace(s, "." => "{,}")
 dec(x, k) = coma(Printf.format(Printf.Format("%.$(k)f"), x))
 # Parámetro tal como se escribe: 2, 0,2, 10.
 g(x) = coma(@sprintf("%g", x))
-# Como en Python: 10**e es entero exacto si e ≥ 0 y pow() de libm si e < 0; 10.0^-2 de Julia no da lo mismo.
+# 10^e: entero exacto si e ≥ 0 y pow() de libm si e < 0, porque 10.0^-2 de Julia puede diferir en la última cifra.
 pot10(e) = e >= 0 ? Float64(big(10)^e) : ccall(:pow, Float64, (Float64, Float64), 10.0, e)
 
 # x en notación a·10^e con `cifras` cifras significativas; techo = true redondea hacia arriba.
@@ -178,8 +176,8 @@ function cifras_reporte(res = RES; caso = :avance)
     dl, dP = niv[1]["dominio_ell"], niv[1]["dominio_P"]
     exigir(all(f["dominio_ell"] == dl && f["dominio_P"] == dP for f in niv), "el dominio cambia entre mallas")
     if fin
-        # Con n = 40 el pico de P (≈ 0,98) queda a 22 % del borde P = 1,2: el margen lo respalda la prueba del borde
-        # amplio (P hasta 1,5 con el mismo paso), que tiene que dejar V(0, x0) igual.
+        # El margen del pico de P al borde lo respalda la prueba del borde amplio (P hasta 1,5 con el mismo paso),
+        # que tiene que dejar V(0, x0) igual.
         exigir(dP[2] > dp["pico_P"]["P"], "el dominio en P no cubre el pico de presión")
         exigir(b4["borde"]["Pmax"] > 1.5 * dp["pico_P"]["P"] && abs(b4["borde"]["dV0"]) < 1e-4,
                "el borde amplio no cubre el pico con margen o mueve V(0, x0)")
@@ -190,8 +188,7 @@ function cifras_reporte(res = RES; caso = :avance)
     poner("domP", "[$(g(dP[1]));\\,$(g(dP[2]))]")
     ordenes = [log2(q) for q in b4["cocientes_e_V"]]
     if fin
-        # Con n = 40 la malla gruesa queda bajo J* (preasintótica): el texto dice que desde la malla media V_h baja
-        # a J* por arriba, sin afirmar un orden.
+        # Con n = 40 la malla gruesa queda bajo J* (preasintótica): desde la malla media V_h baja a J* por arriba.
         exigir(all(f["V0_menos_J"] > 0 for f in niv[2:end]) && all(>=(1.5), b4["cocientes_e_V"][2:end]),
                "V_h no baja a J* por arriba desde la malla media")
         exigir(niv[1]["V0_menos_J"] < 0, "la malla gruesa ya no queda bajo J*: revisar el texto del §6")

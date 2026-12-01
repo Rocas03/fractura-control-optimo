@@ -1,12 +1,12 @@
 # Regenera los resultados del avance: json de los objetivos 1, 3 y 4, semilla, cifras y figuras del reporte.
-# Uso, desde la raíz del repositorio: julia --project=julia julia/regenerar.jl
+# Uso, desde la raíz del repositorio: julia/bin/jl --project=julia julia/regenerar.jl
 # Cada bloque «# %% <id>» es una celda del notebook de avance; notebook/derivar.py los lee de acá, así que
 # esas marcas no se tocan. Las pruebas van aparte, en julia/test/runtests.jl.
 using Fractura, JSON, Test
 
 isdir(RES) || error("no está $RES")
-# Desde el caso base n = 40 (commit 6054021) este código ya no reproduce el avance, que se calculó con n = 2: el
-# avance se regenera desde el commit 7bc8770, y el caso base actual, con julia/regenerar_final.jl.
+# El avance se calculó con n = 2, así que solo se regenera desde el commit 7bc8770; el caso base actual (n = 40)
+# se regenera con julia/regenerar_final.jl.
 Fractura.Par().n == 2 || error("regenerar.jl es el avance (n = 2): con n = $(Fractura.Par().n) usar julia/regenerar_final.jl")
 
 # %% c023

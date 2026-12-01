@@ -54,7 +54,7 @@ function objetivo1()
                       "tendencias" => tendencias, "equilibrios" => equilibrios, "criterios" => criterios)
 end
 
-# Largo límite sin inyección. Con U ≡ 0 la fractura se detiene cuando S se anula, en la única raíz ℓ∞ de
+# Semilongitud límite sin inyección. Con U ≡ 0 la fractura se detiene cuando S se anula, en la única raíz ℓ∞ de
 # n·η·∫ s^(1-n/2)(c+s²)^(n-1) ds = S0^n (integral de ℓ0 a ℓ∞). Se busca por bisección; la usan la figura y las pruebas.
 function ell_limite(par)
     S0 = (par.c + par.ℓ0^2) * par.P0
@@ -74,7 +74,7 @@ function ell_limite(par)
     ((lo + hi) / 2, S0)
 end
 
-# Cota explícita [ℓ0^(3n/2) + (3/2η)S0^n]^(2/(3n)) del largo límite, que es igualdad en n = 1.
+# Cota explícita [ℓ0^(3n/2) + (3/2η)S0^n]^(2/(3n)) de la semilongitud límite, que es igualdad en n = 1.
 cota_ell_limite(par, S0) = (par.ℓ0^(3par.n / 2) + 3 / (2par.η) * S0^par.n)^(2 / (3par.n))
 
 # Datos del plano de fase (ℓ, P) de la figura del objetivo 1, en dos familias. Libre (U ≡ 0), cuatro presiones

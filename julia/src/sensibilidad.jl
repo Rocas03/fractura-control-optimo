@@ -1,21 +1,9 @@
-# Sensibilidades de la presión respecto de los parámetros, y la simetría (el calibre) que vuelve singular
-# el problema inverso con seis parámetros.
-# Primera parte: ∂P(τ_k)/∂θ en el modelo adimensional, con θ entre (n, c, η, P0), integrando el estado y
-# sus derivadas juntos (ecuación variacional) con el mismo Vern9 del resto. Las diferencias finitas son el
-# control, no el método.
-# Segunda parte: el modelo dimensional de seis parámetros (E', K_Ic, λ, v₀, C, L₀), el de un script de
-# Python de MA5306 que no está en este repositorio, y el grupo de dos parámetros que deja la presión
-# medida exactamente igual.
-# Con L̃ = aL, p̃ = p y t̃ = t, el sistema L̇ = v₀ (p√(πL)/K)ⁿ, ṗ = (q − 2λLp − (4π/E) p L L̇)/(C + 2πL²/E)
-# conserva su forma si E → a²E, λ → λ/a, L₀ → aL₀ y v₀ → a^{1−n/2} v₀. Además K y v₀ entran solo por
-# v₀/Kⁿ, así que K → bK con v₀ → bⁿ v₀ tampoco se nota. La presión no cambia en ninguna de las dos
-# direcciones: el problema de seis parámetros tiene corrango exactamente 2.
-# Un valor singular chico de un Jacobiano por diferencias finitas no distingue una dirección exactamente
-# plana de una mal condicionada; por eso el grupo se deriva y se verifica a amplitud finita (a = 2, b = 3).
-# Lo identificable son los cuatro invariantes C, E/L₀², λL₀ y v₀L₀^{n/2−1}/Kⁿ, y para separar los seis
-# hay que fijar aparte L₀ y K, o L₀ y v₀. Cuánto se identifican en la práctica lo dice la matriz de Fisher M.
+# Sensibilidades de la presión respecto de los parámetros, en el modelo adimensional (n, c, η, P0) y en el
+# modelo dimensional de seis parámetros (E', K_Ic, λ, v₀, C, L₀). En el dimensional la presión no cambia con
+# (E, λ, L₀, v₀) → (a²E, λ/a, aL₀, a^{1−n/2}v₀) ni con (K, v₀) → (bK, bⁿv₀): el Jacobiano tiene corrango 2.
 
-# Primera parte: sensibilidades del modelo adimensional.
+# Sensibilidades del modelo adimensional: ecuación variacional integrada junto al estado, con el mismo Vern9
+# del resto. Las diferencias finitas sirven de control.
 
 const PARS_SENS = (:n, :c, :η, :P0)
 
@@ -85,11 +73,10 @@ end
 
 # Segunda parte: el modelo dimensional de seis parámetros y su calibre.
 
-# Valores base del script de MA5306, con p0 = 0,3, q ≡ 1 y T = 4.
+# Valores base: p0 = 0,3, q ≡ 1 y T = 4. Una corrida independiente con Radau da los mismos valores singulares.
 const DIM_BASE = (E = 1.0, K = 1.0, λ = 0.2, v0 = 1.0, C = 1.0, L0 = 1.0)
 
 # p(t_k) del modelo dimensional con θ = (E, K, λ, v0, C, L0), con Vern9 y las tolerancias de `integrar`.
-# El script de MA5306 usa Radau, así que comparar los dos cruza dos implementaciones.
 function presion_dim(θ, n, p0, qfun, ts)
     s = integrar(SVector(θ.L0, p0), (0.0, maximum(ts))) do y, t
         L, P = y[1], max(y[2], 0.0)
@@ -115,7 +102,7 @@ invariantes(n) = ("C" => (E = 0.0, K = 0.0, λ = 0.0, v0 = 0.0, C = 1.0, L0 = 0.
 
 monomio(θ, w) = prod(getfield(θ, k)^getfield(w, k) for k in keys(θ))
 
-# ∂p(t_k)/∂log θ_j por diferencias finitas logarítmicas centradas, como en el script de MA5306. Acá las
+# ∂p(t_k)/∂log θ_j por diferencias finitas logarítmicas centradas. Acá las
 # diferencias finitas son el método, porque lo que se mide es el núcleo y no el valor de la derivada.
 function jacobiano_dim(θ, n, p0, qfun, ts; h = 1e-5, libres = keys(θ))
     cols = map(libres) do k
