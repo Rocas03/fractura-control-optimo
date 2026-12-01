@@ -1,5 +1,8 @@
 # Paquete `Fractura`
 
+Escrito para el repositorio completo (github.com/Rocas03/fractura-control-optimo): las rutas `../final/` y
+`../historial/` son de ahí. Para corregir no hace falta correr nada: basta el notebook `reproducir.ipynb`, ya ejecutado.
+
 Todo el cómputo del proyecto. Los números y las figuras del informe, y los números del póster, salen de aquí: los scripts
 escriben los json de `../final/resultados/` y `../historial/avance/resultados/`, y de esos json salen las cifras del texto.
 
@@ -43,7 +46,7 @@ Verificación y salidas:
 Se corren desde la raíz del repositorio, con Julia 1.11.4 (ver el README principal):
 
 - `test/runtests.jl`: las pruebas.
-- `regenerar.jl`: resultados de la entrega de avance (objetivos 1, 3 y 4) y `../historial/semilla/`; además, cifras,
+- `regenerar.jl` (solo corre desde el commit `7bc8770`, el de la entrega de avance; no hace falta para corregir): resultados de la entrega de avance (objetivos 1, 3 y 4) y `../historial/semilla/`; además, cifras,
   figuras y curvas del reporte y del video de avance, en `../historial/avance/reporte/` y `../historial/avance/video/`.
 - `regenerar_final.jl`: resultados y figuras de la entrega final (objetivos 2 y 5, acuerdo de métodos y
   diseño de Fisher); incluye `cruce_atribucion.jl`.
