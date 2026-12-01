@@ -1,6 +1,6 @@
 # Figuras en pgfplots, escritas desde Julia. Cada figura es un tikzpicture con las coordenadas en línea, letra
 # de 7 y 8 pt, grilla al 25 % y coma decimal; los tamaños de eje están en pt.
-const FIGURAS = joinpath(RAIZ, "avance", "reporte", "figuras")
+const FIGURAS = joinpath(RAIZ, "historial", "avance", "reporte", "figuras")
 const TAMANOS = (comparacion = (w = 130.9, h = 106.75, sep = 40.0), cota = (w = 168.6, h = 98.8),
                  retro = (w = 219.4, h = 99.5))
 

@@ -1,7 +1,8 @@
 #!/bin/sh
-# Regenera la ENTREGA FINAL: los json de final/resultados/, las figuras de final/figuras/, y
+# Regenera la ENTREGA FINAL: los json de final/resultados/, las cifras de final/informe/, las figuras de
+# final/figuras/ (las cuatro corridas: final, dos ramas, HJB 641 y calibración), y
 # comprueba que cada figura compile SOLA. Uso, desde cualquier carpeta: sh final/regenerar.sh
-# `avance/` es la entrega de avance y no se toca; lo regenera julia/regenerar.jl, que se corre desde el
+# `historial/avance/` es la entrega de avance y no se toca; lo regenera julia/regenerar.jl, que se corre desde el
 # commit 7bc8770 (ver su encabezado).
 # Julia no se busca en el PATH: el envoltorio julia/bin/jl fija 1.11.4, porque con otra versión Pkg
 # intenta resolver el Manifest y sale a la red.
@@ -12,8 +13,13 @@ for herramienta in latexmk xelatex pdfinfo; do
     command -v "$herramienta" >/dev/null 2>&1 || { echo "final/regenerar.sh: falta $herramienta" >&2; exit 2; }
 done
 
-echo "1/2 paquete Fractura: json y figuras de final/"
+echo "1/2 paquete Fractura: json, cifras y figuras de final/"
 julia/bin/jl --project=julia julia/regenerar_final.jl
+julia/bin/jl --project=julia julia/regenerar_ramas.jl
+julia/bin/jl --project=julia julia/hjb_641.jl
+julia/bin/jl --project=julia julia/calibracion_teniente.jl
+# regenerar_final.jl escribió cifras-final.tex antes de la malla 641 y la calibración nuevas: se reescribe.
+julia/bin/jl --project=julia -e 'using Fractura; escribir_cifras(cifras_informe(), CIFRAS_FINAL; etiqueta = "cifras_informe")'
 
 echo "2/2 cada figura, compilada sola"
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/final-figuras.XXXXXX")

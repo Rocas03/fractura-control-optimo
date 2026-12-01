@@ -1,6 +1,6 @@
 # Antes de sobrescribir avance/resultados/<n>.json se compara lo recién calculado con lo que hay en disco. Si el json
 # no existe no hay regresión: así se acepta un cambio de modelo, borrando el json a propósito.
-const RES = joinpath(RAIZ, "avance", "resultados")
+const RES = joinpath(RAIZ, "historial", "avance", "resultados")
 # Los resultados de la entrega final van aparte, en final/resultados; los del avance no se tocan.
 const RES_FINAL = joinpath(RAIZ, "final", "resultados")
 

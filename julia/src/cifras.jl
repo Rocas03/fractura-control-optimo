@@ -2,7 +2,7 @@
 # escribir comprueba que lo que el texto afirma con palabras siga siendo cierto (la cota no se activa en el
 # caso base, la brecha directo-disparo baja como h², todos los criterios en verde, etc.); si algo falla, da
 # error y no escribe nada. `pot10` y `lista_py` fijan el formato de las macros.
-const CIFRAS = joinpath(RAIZ, "avance", "reporte", "cifras.tex")
+const CIFRAS = joinpath(RAIZ, "historial", "avance", "reporte", "cifras.tex")
 # Las mismas cifras para el caso base n = 40 del informe final, con los json de final/resultados. El modo
 # `caso = :final` cambia solo las afirmaciones que dependen de n (la cota se activa en un arco y no hay experimento q_max = 0,8).
 const CIFRAS_BASE = joinpath(RAIZ, "final", "informe", "cifras-base.tex")

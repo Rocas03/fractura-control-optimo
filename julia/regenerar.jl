@@ -1,6 +1,6 @@
 # Regenera los resultados del avance: json de los objetivos 1, 3 y 4, semilla, cifras y figuras del reporte.
 # Uso, desde la raíz del repositorio: julia/bin/jl --project=julia julia/regenerar.jl
-# Cada bloque «# %% <id>» es una celda del notebook de avance; notebook/derivar.py los lee de acá, así que
+# Cada bloque «# %% <id>» es una celda del notebook de avance; historial/notebook-avance/derivar.py los lee de acá, así que
 # esas marcas no se tocan. Las pruebas van aparte, en julia/test/runtests.jl.
 using Fractura, JSON, Test
 
@@ -23,7 +23,7 @@ o4["criterios"]
 
 # %% c042
 sem = semilla_lectura()
-open(joinpath(RAIZ, "semilla", "resultados-lectura.json"), "w") do io
+open(joinpath(RAIZ, "historial", "semilla", "resultados-lectura.json"), "w") do io
     write(io, JSON.json(sem; pretty = 2), "\n")
 end
 sem["identidades_numericas_bigfloat"]

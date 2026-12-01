@@ -1,7 +1,7 @@
 # Paquete `Fractura`
 
 Todo el cómputo del proyecto. Los números y las figuras del informe, y los números del póster, salen de aquí: los scripts
-escriben los json de `../final/resultados/` y `../avance/resultados/`, y de esos json salen las cifras del texto.
+escriben los json de `../final/resultados/` y `../historial/avance/resultados/`, y de esos json salen las cifras del texto.
 
 ## Qué hay en `src/`
 
@@ -43,8 +43,8 @@ Verificación y salidas:
 Se corren desde la raíz del repositorio, con Julia 1.11.4 (ver el README principal):
 
 - `test/runtests.jl`: las pruebas.
-- `regenerar.jl`: resultados de la entrega de avance (objetivos 1, 3 y 4) y `../semilla/`; además, cifras,
-  figuras y curvas del reporte y del video de avance, en `../avance/reporte/` y `../avance/video/`.
+- `regenerar.jl`: resultados de la entrega de avance (objetivos 1, 3 y 4) y `../historial/semilla/`; además, cifras,
+  figuras y curvas del reporte y del video de avance, en `../historial/avance/reporte/` y `../historial/avance/video/`.
 - `regenerar_final.jl`: resultados y figuras de la entrega final (objetivos 2 y 5, acuerdo de métodos y
   diseño de Fisher); incluye `cruce_atribucion.jl`.
 - `regenerar_ramas.jl`, `hjb_641.jl`, `calibracion_teniente.jl`: corridas aparte que escriben `dos_ramas.json` (y

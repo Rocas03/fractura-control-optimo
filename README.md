@@ -1,28 +1,45 @@
 # Control óptimo de la tasa de inyección en un modelo reducido de fractura hidráulica
 
-<h2 align="center"><a href="https://rocas03.github.io/fractura-control-optimo/poster-vivo/">▶ Abre el póster vivo</a></h2>
-<p align="center"><b><a href="https://rocas03.github.io/fractura-control-optimo/poster-vivo/">Toca aquí</a></b>: cambia los parámetros del problema y mira cómo se recalculan en el celular la dinámica, el control LQ, Pontryagin y Hamilton–Jacobi–Bellman.</p>
-<p align="center"><a href="entrega/hoja-formulacion.pdf"><b>Hoja de formulación</b></a> · <a href="entrega/poster-MA4703-Castellanos-Ibarra.pdf"><b>Póster</b></a> · <a href="entrega/informe-final.pdf"><b>Informe final</b></a></p>
-
----
-
 Proyecto de MA4703-1 Control Óptimo: Teoría y Laboratorio (FCFM, Universidad de Chile, primavera 2026),
-profesor Héctor Ramírez C.
+profesor Héctor Ramírez C. Cristóbal Castellanos y Esteban Ibarra.
 
-Cristóbal Castellanos y Esteban Ibarra.
+## La entrega
 
-## Si llegaste por el QR del póster
+| | |
+|---|---|
+| **App** | [**▶ Póster vivo**](https://rocas03.github.io/fractura-control-optimo/poster-vivo/): cambia los parámetros y mira cómo se recalculan la dinámica, el control LQ, Pontryagin y HJB. Corre en el navegador, también en el celular. Fuente: [`poster-vivo/index.html`](poster-vivo/index.html) |
+| **Código** | [`julia/`](julia/): el paquete de Julia que calcula cada número y cada figura del informe. Su [README](julia/README.md) dice qué hace cada archivo |
+| **Informe final** | [`entrega/informe-final.pdf`](entrega/informe-final.pdf), 15 páginas |
+| **Póster** | [`entrega/poster-MA4703-Castellanos-Ibarra.pdf`](entrega/poster-MA4703-Castellanos-Ibarra.pdf), A0 |
 
-- [Póster](entrega/poster-MA4703-Castellanos-Ibarra.pdf), en la versión A0 entregada.
-- [Hoja de formulación](entrega/hoja-formulacion.pdf), la que se entrega en la presentación: en una página el
-  modelo KGD (estados, control, parámetros, dinámica y problema, con su dibujo) y en la otra el modelo
-  phase-field AT2.
-- [Informe final](entrega/informe-final.pdf), 15 páginas: el modelo, las demostraciones, todas las cifras y lo
-  que queda abierto.
-- [Notebook del avance](notebook/fractura.ipynb), que GitHub muestra con sus salidas y figuras. Es el de la entrega de
-  avance (objetivos 1, 3 y 4, 280 pruebas); las 753 pruebas y el resto de los objetivos están en `julia/`.
-- [Póster vivo](https://rocas03.github.io/fractura-control-optimo/poster-vivo/): la página interactiva, un solo HTML que calcula en el navegador (su fuente está en `poster-vivo/index.html`).
-- [Código](julia/): el paquete de Julia que calcula cada número del póster y del informe.
+Además, la [hoja de formulación](entrega/hoja-formulacion.pdf) que se entrega en la presentación.
+
+## Reproducir todo
+
+**[`reproducir.ipynb`](reproducir.ipynb)** rehace desde cero todas las cifras y figuras del informe y las compara
+con las impresas: una tabla por sección, cada figura dibujada de nuevo y la batería completa de pruebas. GitHub lo
+muestra ya ejecutado, así que para revisarlo basta abrirlo.
+
+Para correrlo en otro computador hacen falta Julia 1.11.4 (el `Manifest.toml` está fijado a esa versión) y, solo para
+dibujar las figuras, LaTeX. Con [juliaup](https://github.com/JuliaLang/juliaup):
+
+```sh
+git clone https://github.com/Rocas03/fractura-control-optimo.git
+cd fractura-control-optimo
+juliaup add 1.11.4
+julia +1.11.4 -e 'using Pkg; Pkg.add("IJulia")'
+julia +1.11.4 --project=julia -e 'using Pkg; Pkg.instantiate()'
+```
+
+y se abre `reproducir.ipynb` con el kernel Julia 1.11 desde la raíz del repositorio. Tarda entre 30 y 60 minutos y no
+modifica ningún archivo del repositorio: trabaja sobre una copia temporal.
+
+Sin notebook:
+
+- las pruebas: `julia +1.11.4 --project=julia julia/test/runtests.jl` (menos de un minuto con los paquetes ya
+  instalados);
+- todo de nuevo, en el repositorio mismo: `sh final/regenerar.sh` reescribe `final/` (resultados, cifras y figuras)
+  y compila cada figura sola; `git diff` muestra después si algo cambió. Es lo que cita el §9.1 del informe.
 
 ## El problema
 
@@ -74,49 +91,20 @@ minimizador. El modelo es reducido: entre él y el modelo phase-field hay una an
 
 ## Dónde está cada cosa
 
-- `entrega/`: el póster, la hoja de formulación de los dos modelos y el informe final, en PDF.
-- `poster-vivo/`: el póster vivo, un solo `index.html` con su propio motor en JavaScript; parte del caso base
-  del informe (§2.4) y está contrastado con los resultados de `julia/`.
-- `julia/`: todo el cómputo, como paquete de Julia `Fractura`. Su [README](julia/README.md) dice qué
-  archivo hace qué.
-- `notebook/`: el notebook de la entrega de avance (26 de octubre), autocontenido; calcula los objetivos 1, 3
-  y 4 y corre sus pruebas. `derivar.py` lo arma desde `julia/src/`, pero necesita el reporte de avance, que no
-  está en este repositorio.
-- `final/resultados/` y `final/figuras/`: los json y las figuras (pgfplots) del informe final.
-- `avance/resultados/`: los json de la entrega de avance, que las pruebas usan como referencia.
-- `semilla/`: comprobaciones numéricas de la lectura del modelo.
+- `entrega/`: el informe final, el póster y la hoja de formulación, en PDF.
+- `poster-vivo/`: la app, un solo `index.html` con su propio motor en JavaScript; parte del caso base del informe
+  (§2.4) y está contrastada con los resultados de `julia/`.
+- `julia/`: todo el cómputo, como paquete de Julia `Fractura`.
+- `reproducir.ipynb`: el notebook que rehace el informe.
+- `final/`: lo que el código escribe para el informe: los resultados (`resultados/*.json`), las figuras en pgfplots
+  (`figuras/`) y las cifras (`informe/cifras-*.tex`, una macro de LaTeX por número). `final/regenerar.sh` los
+  rehace en el repositorio mismo.
+- `historial/`: la entrega de avance (26 de octubre): sus resultados, su notebook y las comprobaciones iniciales
+  del modelo. No hace falta para corregir la entrega final; la precompilación del paquete lee
+  `historial/avance/resultados/`.
 
-## Cómo reproducir los resultados
-
-El `Manifest.toml` está fijado a Julia 1.11.4. Con [juliaup](https://github.com/JuliaLang/juliaup), desde la
-raíz del repositorio:
-
-```sh
-juliaup add 1.11.4
-julia +1.11.4 --project=julia -e 'using Pkg; Pkg.instantiate()'
-julia +1.11.4 --project=julia julia/test/runtests.jl
-```
-
-La primera vez baja y precompila los paquetes. Con los paquetes ya instalados, las 753 pruebas pasan en menos
-de un minuto.
-
-Para regenerar los resultados del caso base actual (n = 40), desde la raíz del repositorio:
-
-```sh
-julia/bin/jl --project=julia julia/regenerar_final.jl
-julia/bin/jl --project=julia julia/regenerar_ramas.jl
-julia/bin/jl --project=julia julia/hjb_641.jl
-julia/bin/jl --project=julia julia/calibracion_teniente.jl
-```
-
-El primero escribe los json y las figuras de `final/` y tarda unos cuatro minutos. Los otros tres son corridas
-aparte: `regenerar_ramas.jl` escribe `dos_ramas.json`, su figura y `cifras-ramas.tex`; `hjb_641.jl` escribe
-`hjb_641.json` (unos 200 s); `calibracion_teniente.jl` escribe `calibracion_teniente.json`.
-
-`julia/regenerar.jl` rehace la entrega de avance (n = 2) y `semilla/`; con el caso base actual se detiene con un
-mensaje, y se corre desde el commit 7bc8770. `regenerar_final.jl` y `regenerar_ramas.jl` escriben además las cifras del informe, `final/informe/cifras-*.tex`, que sí están
-en el repositorio; el resto del informe (los `.tex` de las secciones), `avance/reporte/`, `avance/video/` y `docs/`, las notas de
-trabajo que cita el código, no están.
+Algunas cadenas del código y de los json citan `docs/` o el reporte de avance: son notas de trabajo que no forman
+parte de este repositorio.
 
 ## Referencias
 

@@ -1,5 +1,5 @@
 # Paquete Fractura: control óptimo del caudal de inyección en un modelo reducido de fractura hidráulica (MA4703).
-# Los archivos del avance son también las secciones del notebook, que notebook/derivar.py arma desde aquí.
+# Los archivos del avance son también las secciones del notebook, que historial/notebook-avance/derivar.py arma desde aquí.
 # Las rutas de lectura y escritura cuelgan de RAIZ, la raíz del repositorio.
 module Fractura
 
